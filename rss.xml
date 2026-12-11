@@ -10,6 +10,15 @@
     <language>en-us</language>
     <atom:link href="https://nonzerosum.games/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>SAY LESS</title>
+      <link>https://nonzerosum.games/sayless.html</link>
+      <description><![CDATA[why the "twitters" are indecipherable]]></description>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 +0000</pubDate>
+      <guid isPermaLink="true">https://nonzerosum.games/sayless.html</guid>
+      <media:content url="https://nonzerosum.games/Images/Social/sayless.png" medium="image" type="image/png"/>
+      <media:thumbnail url="https://nonzerosum.games/Images/Social/sayless.png"/>
+    </item>
+    <item>
       <title>THE NATURAL ALLIANCE OF EVERYONE ELSE</title>
       <link>https://nonzerosum.games/naturalalliance.html</link>
       <description><![CDATA[alignment as the foundation]]></description>

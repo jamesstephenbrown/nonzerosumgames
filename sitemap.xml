@@ -7,8 +7,14 @@
 <!-- created with Free Online Sitemap Generator www.xml-sitemaps.com -->
 <url>
   <loc>https://nonzerosum.games/</loc>
-  <lastmod>2026-11-14T00:27:44+00:00</lastmod>
+  <lastmod>2026-12-12T12:00:00+00:00</lastmod>
   <priority>1.00</priority>
+</url>
+<url>
+  <loc>https://nonzerosum.games/sayless.html</loc>
+  <lastmod>2026-12-12T12:00:00+00:00</lastmod>
+  <changefreq>monthly</changefreq>
+  <priority>0.80</priority>
 </url>
 <url>
   <loc>https://nonzerosum.games/naturalalliance.html</loc>
@@ -87,7 +93,7 @@
 </url>
 <url>
   <loc>https://nonzerosum.games/blog.html</loc>
-  <lastmod>2024-11-23T03:17:56+00:00</lastmod>
+  <lastmod>2026-12-12T12:00:00+00:00</lastmod>
   <priority>0.80</priority>
 </url>
 <url>
@@ -707,7 +713,7 @@
 </url>
 <url>
   <loc>https://nonzerosum.games/map-funzone.html</loc>
-  <lastmod>2026-10-27T00:00:00+00:00</lastmod>
+  <lastmod>2026-12-12T12:00:00+00:00</lastmod>
   <priority>0.64</priority>
 </url>
 <url>
