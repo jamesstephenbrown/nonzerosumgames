@@ -10,6 +10,15 @@
     <language>en-us</language>
     <atom:link href="https://nonzerosum.games/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
+      <title>WHAT IF I'M WRONG</title>
+      <link>https://nonzerosum.games/whatifimwrong.html</link>
+      <description><![CDATA[... about everything]]></description>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
+      <guid isPermaLink="true">https://nonzerosum.games/whatifimwrong.html</guid>
+      <media:content url="https://nonzerosum.games/Images/Social/whatifimwrong.png" medium="image" type="image/png"/>
+      <media:thumbnail url="https://nonzerosum.games/Images/Social/whatifimwrong.png"/>
+    </item>
+    <item>
       <title>SAY LESS</title>
       <link>https://nonzerosum.games/sayless.html</link>
       <description><![CDATA[why the "twitters" are indecipherable]]></description>
