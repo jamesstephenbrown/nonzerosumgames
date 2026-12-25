@@ -59,7 +59,7 @@
 
         .player {
             position: relative;
-            flex: 0 0 80px;
+            flex: 0 0 calc(80px * var(--fit, 1));
             box-sizing: border-box;
             width: calc(100% - 24px);
             max-width: 800px;
@@ -67,9 +67,12 @@
         }
         .player iframe {
             position: absolute;
-            inset: 0;
-            width: 100%;
+            top: 0;
+            left: 0;
+            width: calc(100% / var(--fit, 1));     /* on a narrow phone it is laid out wider, then shrunk */
             height: 80px;
+            transform: scale(var(--fit, 1));
+            transform-origin: 0 0;
             border: 0;
             border-radius: 12px;
             visibility: hidden;     /* a hidden player still plays */
@@ -150,7 +153,7 @@
          podcast.html#latest          opens the last one here
          podcast.html#whoismoloch     opens that one -->
     <nav class="episodes" aria-label="Episodes">
-        <a class="episode" id="aboutme" data-episode="2NGJrB0Nq8GF18827KRXN5" href="aboutme.html" title="Non-Zero-Sum James"><img src="./Images/Podcast/aboutme.jpg" alt="Non-Zero-Sum James" loading="lazy"></a>
+        <a class="episode" id="introduction" data-episode="2NGJrB0Nq8GF18827KRXN5" href="introduction.html" title="Non-Zero-Sum James"><img src="./Images/Podcast/introduction.jpg" alt="Non-Zero-Sum James" loading="lazy"></a>
         <a class="episode" id="whatarenonzerosumgames" data-episode="58wQGyIUQ0VmDCq7qxiL1q" href="whatarenonzerosumgames.html" title="What are Non-Zero-Sum Games?"><img src="./Images/Podcast/whatarenonzerosumgames.jpg" alt="What are Non-Zero-Sum Games?" loading="lazy"></a>
         <a class="episode" id="whoismoloch" data-episode="1fn1jRD2jd6TZ5sS6jQnbZ" href="whoismoloch.html" title="Who is Moloch?"><img src="./Images/Podcast/whoismoloch.jpg" alt="Who is Moloch?" loading="lazy"></a>
         <a class="episode" id="manifestationsofmoloch" data-episode="0h4dnDJrNj4dlDFsIlZ5EG" href="manifestationsofmoloch.html" title="4 Ways Moloch is Ruining Your Life"><img src="./Images/Podcast/manifestationsofmoloch.jpg" alt="4 Ways Moloch is Ruining Your Life" loading="lazy"></a>
@@ -259,36 +262,57 @@
         let playing = null;
         let wanted = null, wantedAt = 0;   // picked to take over the audio, not started yet
 
-        /* ---------- players: this episode, its neighbours, and any you have started ---------- */
+        /* ---------- players ---------- */
+        /* Spotify's phone player pushes its play button off the edge below this width. */
+        const NEEDS = 380;
+        const fit = () => player.style.setProperty('--fit', Math.min(1, player.clientWidth / NEEDS));
+        fit();
+
         function load(ep) {
             if (!ep || ep.frame) return;
             const f = document.createElement('iframe');
             f.title = ep.tile.title;
             f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-            f.src = SPOTIFY + '/embed/episode/' + ep.id + '?utm_source=generator';
+            f.src = SPOTIFY + '/embed/episode/' + ep.id + '?utm_source=generator' + (ep.at ? '&t=' + ep.at : '');
+            f.classList.toggle('current', ep === current);
             player.append(f);
             ep.frame = f;
         }
+        function unload(ep) {
+            ep.frame.remove();
+            ep.frame = null;
+            ep.ready = ep.started = false;     // ep.at brings it back to the same place
+            ep.paused = true;
+        }
+        /* Safari only lets a tap start the audio if the player is already there, so the tiles
+           on screen have theirs loaded before you tap them. The last few you played are kept. */
         function tidy() {
-            const i = episodes.indexOf(current);
-            episodes.forEach((ep, n) => {
-                if (Math.abs(n - i) <= 1) load(ep);
-                else if (ep.frame && !ep.started && ep !== wanted) {
-                    ep.frame.remove();
-                    ep.frame = null;
-                    ep.ready = false;
-                }
+            const box = list.getBoundingClientRect(), i = episodes.indexOf(current);
+            let near = episodes.filter(ep => {
+                const t = ep.tile.getBoundingClientRect();
+                return t.right > box.left && t.left < box.right;
+            });
+            if (near.length > 8) near = episodes.filter((ep, n) => Math.abs(n - i) <= 3);     // a wide screen: hovering loads the rest
+            near.forEach(load);
+            const recent = episodes.filter(ep => ep.started).sort((x, y) => y.startedAt - x.startedAt).slice(0, 4);
+            episodes.forEach(ep => {
+                if (ep.frame && ![current, playing, wanted, ...near, ...recent].includes(ep)) unload(ep);
             });
         }
+        let settle;
+        list.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(tidy, 200); });
+        list.addEventListener('pointerover', e => {
+            const t = e.target.closest('.episode');
+            if (t) load(episodes.find(ep => ep.tile === t));
+        });
 
         /* ---------- only one episode plays at a time ---------- */
         const tell = (ep, command) => { if (ep.frame) ep.frame.contentWindow.postMessage({ command }, SPOTIFY); };
         const start = ep => tell(ep, ep.started ? 'resume' : 'play');
-        function switchTo(ep) {
-            const from = wanted || playing;
-            if (!from || from === ep) return;     // nothing is playing, so just turn the page
-            if (playing) tell(playing, 'pause');
-            if (wanted) tell(wanted, 'pause');
+        function play(ep) {
+            if (playing === ep && !wanted) return;
+            if (playing && playing !== ep) tell(playing, 'pause');
+            if (wanted && wanted !== ep) tell(wanted, 'pause');
             wanted = ep;
             wantedAt = Date.now();
             load(ep);
@@ -302,11 +326,13 @@
                 ep.ready = true;
                 if (wanted === ep) start(ep);
             }
-            if (e.data.type !== 'playback_update') return;
+            if (e.data.type !== 'playback_update' || !e.data.payload.playingURI) return;     // nothing is really playing without one
             const was = ep.paused;
+            if (e.data.payload.position) ep.at = Math.floor(e.data.payload.position / 1000);
             ep.paused = e.data.payload.isPaused;
             if (was && !ep.paused) {
                 ep.started = true;
+                ep.startedAt = Date.now();
                 if (wanted && wanted !== ep && Date.now() - wantedAt < 4000) return tell(ep, 'pause');   // a late starter
                 if (playing && playing !== ep) tell(playing, 'pause');
                 playing = ep;
@@ -333,9 +359,8 @@
             const t = current.tile;
             list.scrollTo({ left: t.offsetLeft - list.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior });
         }
-        addEventListener('resize', () => centre('instant'));     // turning a phone, say
+        addEventListener('resize', () => { fit(); centre('instant'); });     // turning a phone, say
         function open(ep) {
-            switchTo(ep);         // if something is playing, the audio follows
             show(ep);
             post.classList.remove('ready');
             post.contentWindow.location.replace(ep.tile.href);
@@ -346,9 +371,14 @@
         episodes.forEach(ep => ep.tile.addEventListener('click', e => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // still opens in a new tab
             e.preventDefault();
-            open(ep);
+            play(ep);                                     // first, while the browser still counts this as your tap
+            if (ep !== current) open(ep);
         }));
-        addEventListener('hashchange', () => open(named(location.hash)));
+        addEventListener('hashchange', () => {
+            const ep = named(location.hash);
+            if (playing || wanted) play(ep);              // the audio follows if something is playing
+            open(ep);
+        });
 
         /* An ordinary mouse wheel runs the episodes sideways. */
         list.addEventListener('wheel', e => {
