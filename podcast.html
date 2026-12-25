@@ -1,0 +1,745 @@
+<!DOCTYPE html><html lang="en">
+<head><!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1CMWXLFBCG"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-1CMWXLFBCG');
+    </script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NON•ZERO•SUM PODCAST</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="canonical" href="https://nonzerosum.games/podcast.html" />
+    <meta name="description" content="A podcast where I read my blog to you, and chit-chat a little.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="NonZeroSumJames">
+    <a name="Top"></a>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <!-- For Facebook and LinkedIn -->
+    <meta property="og:image" content="https://nonzerosum.games/Images/Social/vincentknight.png">
+    <meta property="og:title" content="THE NON-ZERO-SUM PODCAST">
+    <meta property="og:description" content="A podcast where I read my blog to you, and chit-chat a little.">
+
+    <!-- For Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@NonZeroSumJames">
+    <meta name="twitter:image" content="https://nonzerosum.games/Images/Social/vincentknight.png">
+    <meta name="twitter:title" content="THE NON-ZERO-SUM PODCAST">
+    <meta name="twitter:description" content="A podcast where I read my blog to you, and chit-chat a little.">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $("#menu").load("menu.html");
+        });
+    </script>
+    <style>
+        .podcast-intro { text-align: center; }
+        .podcast-intro .symbol { display: inline-block; transform: rotate(180deg); }
+        .episode {
+            background-color: rgba(0, 0, 0, 0.15);
+            border-radius: 30px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .episode-page {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 12px;
+            text-decoration: none;
+        }
+        .episode-art {
+            flex: 0 0 210px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .episode-art img {
+            max-width: 100%;
+            max-height: 100%;
+            transition: transform 0.3s ease;
+        }
+        .episode-page:hover .episode-art img { transform: scale(1.05); }
+        .episode-title {
+            flex: 1;
+            min-width: 0;
+            color: white;
+            text-align: left;
+            line-height: 1.25;
+        }
+        .episode-number {
+            display: block;
+            font-size: 70%;
+            opacity: 0.75;
+        }
+        .episode iframe.spotify-embed {
+            display: block;
+            height: 80px;
+        }
+        @media (max-width: 700px) {
+            .episode { padding: 12px; border-radius: 24px; }
+            .episode-page { gap: 12px; }
+            .episode-art { flex-basis: 110px; height: 90px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="menu"></div>
+    <h1>THE PODCAST</h1>
+
+    <img src="./Images/Content/Vince_Podcast.png" alt="A rabbit and a hedgehog recording the podcast">
+
+    <p class="podcast-intro">A podcast where I read my blog to you, and chit-chat a little.</p>
+
+    <p class="podcast-intro"><a href="#whatifimwrong">latest episode <span class="symbol">]</span></a></p>
+
+    <!-- One block per episode, in podcast order. Add each new episode at the bottom,
+         and point the "latest episode" link above at its id. -->
+    <div class="episode" id="aboutme">
+        <a class="episode-page" href="aboutme.html">
+            <span class="episode-art"><img src="./Images/Podcast/aboutme.png" alt="A sketch of the website domain site showing nonzerosum.games is available" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">1</span>NON-ZERO-SUM JAMES</span>
+        </a>
+        <iframe class="spotify-embed" title="Non-Zero-Sum James" src="https://open.spotify.com/embed/episode/2NGJrB0Nq8GF18827KRXN5?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="whatarenonzerosumgames">
+        <a class="episode-page" href="whatarenonzerosumgames.html">
+            <span class="episode-art"><img src="./Images/Podcast/whatarenonzerosumgames.png" alt="Hercules beetles facing off" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">2</span>WHAT ARE NON-ZERO-SUM GAMES?<div style="margin-top: 0.2em;font-size: 70%;">an introduction</div></span>
+        </a>
+        <iframe class="spotify-embed" title="What are Non-Zero-Sum Games?" src="https://open.spotify.com/embed/episode/58wQGyIUQ0VmDCq7qxiL1q?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="whoismoloch" style="background-color: #D94E4E88;">
+        <a class="episode-page" href="whoismoloch.html">
+            <span class="episode-art"><img src="./Images/Podcast/whoismoloch.png" alt="A design by Moloch" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">3</span>WHO IS MOLOCH?<div style="margin-top: 0.2em;font-size: 70%;">the god of negative-sum games</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Who is Moloch?" src="https://open.spotify.com/embed/episode/1fn1jRD2jd6TZ5sS6jQnbZ?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="manifestationsofmoloch" style="background-color: #D94E4E88;">
+        <a class="episode-page" href="manifestationsofmoloch.html">
+            <span class="episode-art"><img src="./Images/Podcast/manifestationsofmoloch.png" alt="A cute snail" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">4</span>4 WAYS MOLOCH IS RUINING YOUR LIFE!<div style="margin-top: 0.2em;font-size: 70%;">the god of negative-sum games: part II</div></span>
+        </a>
+        <iframe class="spotify-embed" title="4 Ways Moloch is Ruining Your Life" src="https://open.spotify.com/embed/episode/0h4dnDJrNj4dlDFsIlZ5EG?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="molochtheactualstory" style="background-color: #D94E4E88;">
+        <a class="episode-page" href="molochtheactualstory.html">
+            <span class="episode-art"><img src="./Images/Podcast/molochtheactualstory.png" alt="Diagram of different levels of bad situations" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">5</span>MOLOCH'S DEMISE<div style="margin-top: 0.2em;font-size: 70%;">solving the original problem</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Moloch&#x27;s Demise ~ Solving the Original Problem" src="https://open.spotify.com/embed/episode/4nvbEBj0imioxPW6KasZXe?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="unlockingsolutions">
+        <a class="episode-page" href="unlockingsolutions.html">
+            <span class="episode-art"><img src="./Images/Podcast/unlockingsolutions.png" alt="A hedgehog jumping up to catch raining money" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">6</span>UNLOCKING SOLUTIONS<div style="margin-top: 0.2em;font-size: 70%;">understanding coordination problems</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Unlocking Solutions" src="https://open.spotify.com/embed/episode/4bO5CbfTlMNOKiOXyw4yFl?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="nonzeroherolivboeree">
+        <a class="episode-page" href="nonzeroherolivboeree.html">
+            <span class="episode-art"><img src="./Images/Podcast/nonzeroherolivboeree.png" alt="Liv Boeree with birds on shoulders saying 'Win-Win'" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">7</span>LIV BOEREE<div style="margin-top: 0.2em;font-size: 70%;">a non-zero hero</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Liv Boeree ~ Non-Zero Hero" src="https://open.spotify.com/embed/episode/1YYMCJSCsA23YLI3HQ0drt?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="gametheory">
+        <a class="episode-page" href="gametheory.html">
+            <span class="episode-art"><img src="./Images/Podcast/gametheory.png" alt="Hercules beetles pushing against each other" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">8</span>GAME THEORY PAGE<div style="margin-top: 0.2em;font-size: 70%;">a glossary & overview</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Why Game Theory?" src="https://open.spotify.com/embed/episode/5xodvTtqnAO4XsSdG3kYyf?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="nashequilibrium">
+        <a class="episode-page" href="nashequilibrium.html">
+            <span class="episode-art"><img src="./Images/Podcast/nashequilibrium.png" alt="Red traffic light looking disappointed" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">9</span>NASH EQUILIBRIUM<div style="margin-top: 0.2em;font-size: 70%;">the real reason you stop at a red</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Real Reason You Stop at a Red" src="https://open.spotify.com/embed/episode/7eP9T3pIFEPfoeefM6Shxb?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="paretoefficiency" style="background-color: #B2609C88;">
+        <a class="episode-page" href="paretoefficiency.html">
+            <span class="episode-art"><img src="./Images/Podcast/paretoefficiency.png" alt="Pareto efficiency illustrated with two series of ticks—one with more ticks, but one cross" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">10</span>COSTLESS KINDNESS<div style="margin-top: 0.2em;font-size: 70%;">how pareto efficiency can make everyone better off (sometimes)</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Costless Kindness" src="https://open.spotify.com/embed/episode/55F1PtYSrh3FwESQn5LLvk?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="itssubjective">
+        <a class="episode-page" href="itssubjective.html">
+            <span class="episode-art"><img src="./Images/Podcast/itssubjective.png" alt="A blue hedgehog curled up, hiding" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">11</span>IT'S SUBJECTIVE<div style="margin-top: 0.2em;font-size: 70%;">the end of the conversation?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="It&#x27;s Subjective" src="https://open.spotify.com/embed/episode/161g1DLFwawVgde3kMLVkW?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="prisonersdilemma" style="background-color: #5E6D7888;">
+        <a class="episode-page" href="prisonersdilemma.html">
+            <span class="episode-art"><img src="./Images/Podcast/prisonersdilemma.png" alt="Two prisoners facing a dilemma" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">12</span>THE PRISONER'S DILEMMA<div style="margin-top: 0.2em;font-size: 70%;">a problematic poster-child</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Prisoner&#x27;s Dilemma ~ a Problematic Poster Child" src="https://open.spotify.com/embed/episode/5K07w5nZYalUsnzvgPWO8V?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="dilemmasdilemma" style="background-color: #5E6D7888;">
+        <a class="episode-page" href="dilemmasdilemma.html">
+            <span class="episode-art"><img src="./Images/Podcast/dilemmasdilemma.png" alt="A prisoner at a podium" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">13</span>THE DILEMMA'S DILEMMA<div style="margin-top: 0.2em;font-size: 70%;">how we frame negotiations matters</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Dilemma&#x27;s Dilemma" src="https://open.spotify.com/embed/episode/5pQWWnHPpK6zd2U4LS5kEP?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="staghunt" style="background-color: #3F846E88;">
+        <a class="episode-page" href="staghunt.html">
+            <span class="episode-art"><img src="./Images/Podcast/staghunt.png" alt="A stag" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">14</span>THE STAG HUNT<div style="margin-top: 0.2em;font-size: 70%;">cultivating cooperation to reap rewards</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Stag Hunt" src="https://open.spotify.com/embed/episode/2b1slPQefLH9WmBfRrjfcz?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="socialdilemmas">
+        <a class="episode-page" href="socialdilemmas.html">
+            <span class="episode-art"><img src="./Images/Podcast/socialdilemmas.png" alt="A rabbit riding a skateboard holding a bus" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">15</span>SOCIAL DILEMMAS<div style="margin-top: 0.2em;font-size: 70%;">public goods, free-riders, and exploitation</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Social Dilemmas" src="https://open.spotify.com/embed/episode/2hDKgHCjJ7rSpq9yYb29nW?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="ultimatumgame">
+        <a class="episode-page" href="ultimatumgame.html">
+            <span class="episode-art"><img src="./Images/Podcast/ultimatumgame.png" alt="A cat rejecting an offer" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">16</span>THE ULTIMATUM GAME<div style="margin-top: 0.2em;font-size: 70%;">take it or leave it</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Ultimatum Game" src="https://open.spotify.com/embed/episode/4w7v4tt1nj4g1xOaNIw4hC?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="chicken">
+        <a class="episode-page" href="chicken.html">
+            <span class="episode-art"><img src="./Images/Podcast/chicken.png" alt="Chickens playing chicken" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">17</span>ARUSHA PERPETUAL CHICKEN<div style="margin-top: 0.2em;font-size: 70%;">an unlikely iterated game</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Arusha Perpetual Chicken" src="https://open.spotify.com/embed/episode/2iU7JhXkaulo282JIFy9ve?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="battleofthesexes">
+        <a class="episode-page" href="battleofthesexes.html">
+            <span class="episode-art"><img src="./Images/Podcast/battleofthesexes.png" alt="A family fighting over the remote" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">18</span>MOVIE NIGHT<div style="margin-top: 0.2em;font-size: 70%;">battle of the sexes</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Movie Night" src="https://open.spotify.com/embed/episode/7EzT9f3ZnNY5e1PJJG5pii?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="diminishingreturns">
+        <a class="episode-page" href="diminishingreturns.html">
+            <span class="episode-art"><img src="./Images/Podcast/diminishingreturns.png" alt="Cars diminishing in size" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">19</span>DIMINISHING RETURNS<div style="margin-top: 0.2em;font-size: 70%;">a path to shared joy?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Diminishing Returns ~ On Happiness" src="https://open.spotify.com/embed/episode/45aIJuDVgIk9bXvrHn392e?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="absolutevsrelative">
+        <a class="episode-page" href="absolutevsrelative.html">
+            <span class="episode-art"><img src="./Images/Podcast/absolutevsrelative.png" alt="Diderot as a rich cat" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">20</span>RELATIVE GAINS<div style="margin-top: 0.2em;font-size: 70%;">how not to measure success</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Relative Gains ~ How not to Measure Success" src="https://open.spotify.com/embed/episode/3yA1FqGiQ7iZvfmmVvFdaM?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="globalisation">
+        <a class="episode-page" href="globalisation.html">
+            <span class="episode-art"><img src="./Images/Podcast/globalisation.png" alt="A protest with a sign with a crossed-out Nike swoosh, saying 'Just Don't Do It'" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">21</span>EVIL GLOBALISATION<div style="margin-top: 0.2em;font-size: 70%;">and how it is eliminating poverty</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Evil Globalisation ~ and how it&#x27;s Eliminating Global Poverty" src="https://open.spotify.com/embed/episode/1F3Jwi5uI42WdzsPWaIcIu?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="capitalism">
+        <a class="episode-page" href="capitalism.html">
+            <span class="episode-art"><img src="./Images/Podcast/capitalism.png" alt="A gecko saying 'Greed is good'" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">22</span>CAPITALISM<div style="margin-top: 0.2em;font-size: 70%;">a zero-sum game?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Capitalism ~ a Zero-Sum Game?" src="https://open.spotify.com/embed/episode/4uehYBm3pd27HevDvb3WoU?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="kindnessequation" style="background-color: #B2609C88;">
+        <a class="episode-page" href="kindnessequation.html">
+            <span class="episode-art"><img src="./Images/Podcast/kindnessequation.png" alt="A dog maid serving soup" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">23</span>A KINDNESS EQUATION<div style="margin-top: 0.2em;font-size: 70%;">should you give to charity or volunteer?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="A Kindness Equation" src="https://open.spotify.com/embed/episode/6LsH5f4UTApevsGKpDr05d?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="positivedoublestandard">
+        <a class="episode-page" href="positivedoublestandard.html">
+            <span class="episode-art"><img src="./Images/Podcast/positivedoublestandard.png" alt="a self-help junkie." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">24</span>A POSITIVE DOUBLE STANDARD<div style="margin-top: 0.2em;font-size: 70%;">self-help principles work for individuals not populations</div></span>
+        </a>
+        <iframe class="spotify-embed" title="A Positive Double Standard" src="https://open.spotify.com/embed/episode/26XYBdhbn0tMcP9tQkNZHA?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="morallicensing1">
+        <a class="episode-page" href="morallicensing1.html">
+            <span class="episode-art"><img src="./Images/Podcast/morallicensing1.png" alt="A cat caressing a leg with its tail, with big eyes looking innocent" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">25</span>MORAL LICENSING<div style="margin-top: 0.2em;font-size: 70%;">the makings of a very negative-sum game</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Moral Licensing ~ the makings of a very Negative-Sum Game" src="https://open.spotify.com/embed/episode/5bloFn7YFihIJ2oIZrTnoa?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="morallicensing2">
+        <a class="episode-page" href="morallicensing2.html">
+            <span class="episode-art"><img src="./Images/Podcast/morallicensing2.png" alt="The cat landing on the scales and the thoughts flying everywhere" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">26</span>WHY IS MORAL LICENSING NEGATIVE-SUM?<div style="margin-top: 0.2em;font-size: 70%;">moral licensing - part 2</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Negative Moral Licensing ~ the even eviler twin" src="https://open.spotify.com/embed/episode/0jXEkIFAhZa1wKv57KdTwV?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="betterrecycling">
+        <a class="episode-page" href="betterrecycling.html">
+            <span class="episode-art"><img src="./Images/Podcast/betterrecycling.png" alt="An octopus in a jar—recycling concept" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">27</span>A SIMPLE RECYCLING IDEA<div style="margin-top: 0.2em;font-size: 70%;">8 bottles</div></span>
+        </a>
+        <iframe class="spotify-embed" title="8 Bottles ~ a Simple Recycling Idea" src="https://open.spotify.com/embed/episode/0v2U1xuFJpPygCvqCCiAoB?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="betterrecycling2">
+        <a class="episode-page" href="betterrecycling2.html">
+            <span class="episode-art"><img src="./Images/Podcast/betterrecycling2.png" alt="A plastic bottle floating in front of a disillusioned fish" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">28</span>PUTTING IT ON PLASTIC<div style="margin-top: 0.2em;font-size: 70%;">a simple recycling idea: part II</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Putting it on Plastic" src="https://open.spotify.com/embed/episode/4geH2mPYfwKbI6Jd6yIsXz?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="betterrecycling3">
+        <a class="episode-page" href="betterrecycling3.html">
+            <span class="episode-art"><img src="./Images/Podcast/betterrecycling3.png" alt="Octopus tentacle holding a crystal ball" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">29</span>LOOKING TO THE FUTURE<div style="margin-top: 0.2em;font-size: 70%;">a simple recycling idea: part III</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Looking to the Future ~ a simple recycling idea: part 3" src="https://open.spotify.com/embed/episode/7syZjALUMRC3I55ONAucXV?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="wedontletpeopledie">
+        <a class="episode-page" href="wedontletpeopledie.html">
+            <span class="episode-art"><img src="./Images/Podcast/wedontletpeopledie.png" alt="A snake chasing a newt" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">30</span>WE DON'T JUST LET PEOPLE DIE<div style="margin-top: 0.2em;font-size: 70%;">so, what next?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="We Don&#x27;t Just Let People Die ~ so what next?" src="https://open.spotify.com/embed/episode/337nkJJgo1dtaCAXCO16AJ?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="goodhartslaw">
+        <a class="episode-page" href="goodhartslaw.html">
+            <span class="episode-art"><img src="./Images/Podcast/goodhartslaw.png" alt="A moth flying by moonlight." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">31</span>GOODHART'S LAW<div style="margin-top: 0.2em;font-size: 70%;">the problem with singular goals</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Goodhart&#x27;s Law ~ the problem with singular goals" src="https://open.spotify.com/embed/episode/2skRsIRA2Zf7QBhxszlTfy?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="saidi">
+        <a class="episode-page" href="saidi.html">
+            <span class="episode-art"><img src="./Images/Podcast/saidi.png" alt="A hedgehog and rabbit sitting at a bar, talking" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">32</span>SAIDI, MY FRIEND<div style="margin-top: 0.2em;font-size: 70%;">what do we owe to each other</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Saidi, My Friend" src="https://open.spotify.com/embed/episode/6Ah2NFQJ4Mo6lMvOhza2Fm?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="effortocracy">
+        <a class="episode-page" href="effortocracy.html">
+            <span class="episode-art"><img src="./Images/Podcast/effortocracy.png" alt="A line of cats each sculpting the next cat" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">33</span>EFFORTOCRACY<div style="margin-top: 0.2em;font-size: 70%;">I've had meritocracy all wrong</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Effortocracy ~ I&#x27;ve had meritocracy all wrong" src="https://open.spotify.com/embed/episode/7zYsYYGXjkoZ4JkVgx0uCo?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="savinglives">
+        <a class="episode-page" href="savinglives.html">
+            <span class="episode-art"><img src="./Images/Podcast/savinglives.png" alt="A diagram with arrows between infant mortality, fertility and an unknown variable." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">34</span>SAVING LIVES REDUCES OVER-POPULATION<div style="margin-top: 0.2em;font-size: 70%;">a counter-intuitive win-win</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Saving Lives Reduces Overpopulation" src="https://open.spotify.com/embed/episode/7lOMYMr1W5OWBtHocKKxxe?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="poverty">
+        <a class="episode-page" href="poverty.html">
+            <span class="episode-art"><img src="./Images/Podcast/poverty.png" alt="A hedgehog jumping up to catch raining money" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">35</span>WHY PEOPLE IN POVERTY MAKE POOR DECISIONS<div style="margin-top: 0.2em;font-size: 70%;">a case for giving more money to people who are bad with money</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Why People in Poverty Make Poor Decisions" src="https://open.spotify.com/embed/episode/5Y7n9qNeakby8p37g9KfnT?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="rightsliberties">
+        <a class="episode-page" href="rightsliberties.html">
+            <span class="episode-art"><img src="./Images/Podcast/rightsliberties.png" alt="A jar of red and blue jellybeans, representing rights and liberties" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">36</span>RIGHTS & LIBERTIES<div style="margin-top: 0.2em;font-size: 70%;">are opposites</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Rights &amp; Liberties—are opposites" src="https://open.spotify.com/embed/episode/2L4pHh9N6HZxkYsHUpTKEm?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="painejustice">
+        <a class="episode-page" href="painejustice.html">
+            <span class="episode-art"><img src="./Images/Podcast/painejustice.png" alt="A group of moles around a fire" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">37</span>PAINE ON ECONOMIC JUSTICE<div style="margin-top: 0.2em;font-size: 70%;">the system didn't, and doesn't need to be this way</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Paine on Economic Justice" src="https://open.spotify.com/embed/episode/1hG9kIOy4TYshMEruKK3XD?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="nomatterwhereyougetto">
+        <a class="episode-page" href="nomatterwhereyougetto.html">
+            <span class="episode-art"><img src="./Images/Podcast/nomatterwhereyougetto.png" alt="a rabbit with a rag" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">38</span>NO MATTER WHERE YOU GET TO, THERE YOU ARE<div style="margin-top: 0.2em;font-size: 70%;">a funny story that wasn't so funny at the time</div></span>
+        </a>
+        <iframe class="spotify-embed" title="No Matter Where You Get To... There You Are" src="https://open.spotify.com/embed/episode/6focIFYesUetVvBJDBmSC0?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="npc">
+        <a class="episode-page" href="npc.html">
+            <span class="episode-art"><img src="./Images/Podcast/npc.png" alt="a 2D graph depicting the NPC->MC spectrum" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">39</span><sup style="font-size: 70%;">THE</sup> NPC <span class="symbol">å</span> MC SPECTRUM<div style="margin-top: 0.2em;font-size: 70%;">... or my leadership style as opposed to Stuart's</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The NPC → MC Spectrum" src="https://open.spotify.com/embed/episode/3yb5BiznUBCDLjwCYaZmdA?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="masculinity">
+        <a class="episode-page" href="masculinity.html">
+            <span class="episode-art"><img src="./Images/Podcast/masculinity.png" alt="A dog mechanic." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">40</span>MASCULINITY<div style="margin-top: 0.2em;font-size: 70%;">a case for courage</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Masculinity—a case for courage" src="https://open.spotify.com/embed/episode/58o5XdZCCAYW8qOKSKkuXM?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="oneperson" style="background-color: #5E6D78;">
+        <a class="episode-page" href="oneperson.html">
+            <span class="episode-art"><img src="./Images/Podcast/oneperson.png" alt="2 dogs hugging" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">41</span>WHAT CAN ONE PERSON DO?<div style="margin-top: 0.2em;font-size: 70%;">Alexei Navalny</div></span>
+        </a>
+        <iframe class="spotify-embed" title="What Can One Person do?—Alexei Navalny" src="https://open.spotify.com/embed/episode/7AQm64y0EHONDUg1zAtwyP?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="whycooperate1">
+        <a class="episode-page" href="whycooperate1.html">
+            <span class="episode-art"><img src="./Images/Podcast/whycooperate1.png" alt="A stylized snake representing the super-defector scenario" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">42</span>WHY COOPERATE?<div style="margin-top: 0.2em;font-size: 70%;">guest writer Andrew Tane Glen introduces the super-defector</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Why Cooperate?—Andrew Tane Glen introduces the super-defector" src="https://open.spotify.com/embed/episode/39lei249kVSqbPpSSjLXSr?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="whycooperate2">
+        <a class="episode-page" href="whycooperate2.html">
+            <span class="episode-art"><img src="./Images/Podcast/whycooperate2.png" alt="Dog inheriting a medal" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">43</span>IT'S EMOTIONAL<div style="margin-top: 0.2em;font-size: 70%;">Andrew Tane Glen's 'why cooperate?' part 2</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Why Cooperate?—Part 2" src="https://open.spotify.com/embed/episode/3xARp4lEFZ9rhpFGLcQcF7?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="whycooperate3">
+        <a class="episode-page" href="whycooperate3.html">
+            <span class="episode-art"><img src="./Images/Podcast/whycooperate3.png" alt="Illustration of the game of Risk—the rewards of strategic collaboration" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">44</span>THE END OF MORALITY<div style="margin-top: 0.2em;font-size: 70%;">Andrew Tane Glen's 'why cooperate?' part 3</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The End of Morality" src="https://open.spotify.com/embed/episode/04BAXvtYBGHntgcOQRm6vp?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="why">
+        <a class="episode-page" href="why.html">
+            <span class="episode-art"><img src="./Images/Podcast/why.png" alt="A rocket taking off leaving everyone in a cloud of smoke and dust" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">45</span>WHY?<div style="margin-top: 0.2em;font-size: 70%;">can we have both fairness and progress?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Why?—Can we have both fairness &amp; progress?" src="https://open.spotify.com/embed/episode/6nK6vHC7gLE5UL3ViGitBb?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="alignment1">
+        <a class="episode-page" href="alignment1.html">
+            <span class="episode-art"><img src="./Images/Podcast/alignment1.png" alt="A rabbit facing a scary robot" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">47</span>THE ALIGNMENT PROBLEM NO ONE IS TALKING ABOUT<div style="margin-top: 0.2em;font-size: 70%;">what is alignment?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Alignment Problem No One is Talking About—What is Alignment?" src="https://open.spotify.com/embed/episode/1wfWU23uSyeRJzoMeTQ2U3?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="alignment2">
+        <a class="episode-page" href="alignment2.html">
+            <span class="episode-art"><img src="./Images/Podcast/alignment2.png" alt="A collective inside a Moloch character" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">48</span>THE INDIVIDUAL AND THE COLLECTIVE<div style="margin-top: 0.2em;font-size: 70%;">the alignment problem no one is talking about: part 2</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Alignment Problem No One is Talking About—Humanity&#x27;s Alignment Problem" src="https://open.spotify.com/embed/episode/7EeoYS2xVaZbotRPkYzvpZ?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="alignment3">
+        <a class="episode-page" href="alignment3.html">
+            <span class="episode-art"><img src="./Images/Podcast/alignment3.png" alt="A carrot" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">49</span>GETTING ALIGNED THROUGH HISTORY<div style="margin-top: 0.2em;font-size: 70%;">the alignment problem no one is talking about: part 3</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Alignment Problem No One is Talking About—Getting Aligned Through History" src="https://open.spotify.com/embed/episode/78CbTPsExLjpSl6zfT1m2U?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="alignment4">
+        <a class="episode-page" href="alignment4.html">
+            <span class="episode-art"><img src="./Images/Podcast/alignment4.png" alt="A rabbit looking at a globe" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">50</span>THE SCALE OF THE ISSUE<div style="margin-top: 0.2em;font-size: 70%;">the alignment problem no one is talking about: part 4</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Alignment Problem No One is Talking About—The SCALE of the Issue" src="https://open.spotify.com/embed/episode/0wz2a1HUej8tE7ZkHJO4Wj?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="alignment5">
+        <a class="episode-page" href="alignment5.html">
+            <span class="episode-art"><img src="./Images/Podcast/alignment5.png" alt="A robot coming out of the ground" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">51</span>CAN AI HELP?<div style="margin-top: 0.2em;font-size: 70%;">the alignment problem no one is talking about: part 5</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Alignment Problem No One is Talking About—Can AI Help?" src="https://open.spotify.com/embed/episode/1grlpsYL7qxfI4g6uTlKjV?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="alignment6">
+        <a class="episode-page" href="alignment6.html">
+            <span class="episode-art"><img src="./Images/Podcast/alignment6.png" alt="Venn diagram with collective interests and individual interests, and the overlap being non-zero-sum games" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">52</span>SOLUTIONS<div style="margin-top: 0.2em;font-size: 70%;">the alignment problem no one is talking about: part 6</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Alignment Problem No One is Talking About—Solutions" src="https://open.spotify.com/embed/episode/0pD5TQ7UaR1F1ROQK5pyn4?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="polymaths1">
+        <a class="episode-page" href="polymaths1.html">
+            <span class="episode-art"><img src="./Images/Podcast/polymaths1.png" alt="Descartes as a mouse discarding assumptions" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">53</span>AN ARGUMENT FOR ANALOGIES<div style="margin-top: 0.2em;font-size: 70%;">polymaths <sup>1/3</sup></div></span>
+        </a>
+        <iframe class="spotify-embed" title="An Argument for Analogies—Polymaths 1/3" src="https://open.spotify.com/embed/episode/2b6K5n6aqerP0STwTWh5uw?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="polymaths2">
+        <a class="episode-page" href="polymaths2.html">
+            <span class="episode-art"><img src="./Images/Podcast/polymaths2.png" alt="Descartes as a mouse discarding assumptions" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">54</span><sup style="font-size: 70%;">THE</sup> WHOLE KITTEN CAVOODLE<div style="margin-top: 0.2em;font-size: 70%;">polymaths <sup>2/3</sup></div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Whole Kitten Cavoodle—Polymaths 2/3" src="https://open.spotify.com/embed/episode/24DI8Nlj24qM2gXLYERLjS?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="polymaths3">
+        <a class="episode-page" href="polymaths3.html">
+            <span class="episode-art"><img src="./Images/Podcast/polymaths3.png" alt="A rabbit looking at a phone under the whole of human knowledge" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">55</span>WHAT ABOUT US?<div style="margin-top: 0.2em;font-size: 70%;">polymaths <sup>3/3</sup></div></span>
+        </a>
+        <iframe class="spotify-embed" title="What About Us—Polymaths 3/3" src="https://open.spotify.com/embed/episode/63u7yIYJ8r391W5pp14xaQ?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="crappydrawings">
+        <a class="episode-page" href="crappydrawings.html">
+            <span class="episode-art"><img src="./Images/Podcast/crappydrawings.png" alt="4 rabbits looking at paintings, each progressively less impressed" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">56</span>WHY I'M KEEPING MY CRAPPY DRAWINGS<div style="margin-top: 0.2em;font-size: 70%;">how ai art won't supplant... art</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Why I&#x27;m Keeping My Crappy Drawings" src="https://open.spotify.com/embed/episode/1GA8ZS5I0vrGHU2G0ml1V2?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="creativeprinciples">
+        <a class="episode-page" href="creativeprinciples.html">
+            <span class="episode-art"><img src="./Images/Podcast/creativeprinciples.png" alt="A birthday cake." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">57</span>CREATIVE PRINCIPLES<div style="margin-top: 0.2em;font-size: 70%;">a behind-the-scenes look at nonzerosum.games</div></span>
+        </a>
+        <iframe class="spotify-embed" title="5 Creative Principles" src="https://open.spotify.com/embed/episode/7FupI7CKTv1d0fb54xDTbm?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="collaborativecorner">
+        <a class="episode-page" href="collaborativecorner.html">
+            <span class="episode-art"><img src="./Images/Podcast/collaborativecorner.png" alt="A butterfly and flower collaborating — growing something greater together" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">58</span>COLLABORATIVE CORNER<div style="margin-top: 0.2em;font-size: 70%;">growing something greater</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Collaborative Corner" src="https://open.spotify.com/embed/episode/39uNO6Nt5mH9xpODtQ3ar0?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="takingcredit">
+        <a class="episode-page" href="takingcredit.html">
+            <span class="episode-art"><img src="./Images/Podcast/takingcredit.png" alt="Two characters sharing—the act of genuine listening" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">59</span>TAKING CREDIT<div style="margin-top: 0.2em;font-size: 70%;">the paradox of original ideas</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Taking Credit" src="https://open.spotify.com/embed/episode/4fCNYjzb6wy7DLIJF2XljJ?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="cosmiclottery">
+        <a class="episode-page" href="cosmiclottery.html">
+            <span class="episode-art"><img src="./Images/Podcast/cosmiclottery.png" alt="A hedgehog winning a cosmica lottery" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">60</span>THE COSMIC LOTTERY<div style="margin-top: 0.2em;font-size: 70%;">the weak anthropic principle: a prelude to emergence</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Cosmic Lottery—a prelude to emergence." src="https://open.spotify.com/embed/episode/1klkw0G9w3VTvEwUlskVdo?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="conwaysgame">
+        <a class="episode-page" href="conwaysgame.html">
+            <span class="episode-art"><img src="./Images/Podcast/conwaysgame.png" alt="Hedgehog pondering shapes" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">61</span>CONWAY'S GAME<div style="margin-top: 0.2em;font-size: 70%;">how complexity emerges from simple rules</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Conway&#x27;s Game—Emergence 2/8" src="https://open.spotify.com/embed/episode/0hifdNkZSMk0hQ7tLZm5h5?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="emergencevsentropy">
+        <a class="episode-page" href="emergencevsentropy.html">
+            <span class="episode-art"><img src="./Images/Podcast/emergencevsentropy.png" alt="Earth being hit by sun-rays and radiating heat." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">62</span>EMERGENCE VS ENTROPY<div style="margin-top: 0.2em;font-size: 70%;">a universal paradox</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Emergence vs Entropy—a Universal Paradox" src="https://open.spotify.com/embed/episode/05Kd25uVYa1vWXabbhMMwG?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="graviton">
+        <a class="episode-page" href="graviton.html">
+            <span class="episode-art"><img src="./Images/Podcast/graviton.png" alt="Particles forming order constellations." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">63</span>EMERGENT GRAVITY<div style="margin-top: 0.2em;font-size: 70%;">create your own universe from chaos</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Emergent Gravity" src="https://open.spotify.com/embed/episode/3oEwEdXyW2yM68nEZmkhKH?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="substrates">
+        <a class="episode-page" href="substrates.html">
+            <span class="episode-art"><img src="./Images/Podcast/substrates.png" alt="A cartoon of Eukaryotic and Procariotic cells." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">64</span>ON THE SHOULDERS OF SUBSTRATES<div style="margin-top: 0.2em;font-size: 70%;">how one phenomenon creates the foundation for the next</div></span>
+        </a>
+        <iframe class="spotify-embed" title="On the Shoulders of Substrates" src="https://open.spotify.com/embed/episode/3GnZFe4Yhy9MD2VPDlwcA3?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="replicators">
+        <a class="episode-page" href="replicators.html">
+            <span class="episode-art"><img src="./Images/Podcast/replicators.png" alt="A cartoon of self-replicating robots." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">65</span>REPLICATORS<div style="margin-top: 0.2em;font-size: 70%;">pandora's dangerous children</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Replicators—The Pandoran Children of Emergence" src="https://open.spotify.com/embed/episode/0268qxnUWE8qTkWmEcum5n?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="emergenceisbeautiful">
+        <a class="episode-page" href="emergenceisbeautiful.html">
+            <span class="episode-art"><img src="./Images/Podcast/emergenceisbeautiful.png" alt="Two hedgehogs discussing je ne sais quoi." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">66</span>EMERGENCE IS BEAUTIFUL<div style="margin-top: 0.2em;font-size: 70%;">beauty and meaning in an entropic universe</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Emergence is Beautiful" src="https://open.spotify.com/embed/episode/4xl0UP4vNQyn9KdIUK02CM?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="emergencespirals">
+        <a class="episode-page" href="emergencespirals.html">
+            <span class="episode-art"><img src="./Images/Podcast/emergencespirals.png" alt="Spiraling branches of emergence" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">67</span>EMERGENCE SPIRALS<div style="margin-top: 0.2em;font-size: 70%;">what Yudkowsky gets wrong</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Emergence Spirals" src="https://open.spotify.com/embed/episode/3f6FncKCRDFG0O5BiZYMRc?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="leadership">
+        <a class="episode-page" href="leadership.html">
+            <span class="episode-art"><img src="./Images/Podcast/leadership.png" alt="A moose holding a rugby ball" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">68</span>COACH KROHN ON LEADERSHIP<div style="margin-top: 0.2em;font-size: 70%;">lessons from a life lived leading and developing leaders</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Coach Krohn on Leadership" src="https://open.spotify.com/embed/episode/4konm9ba1vSgZmuXywwFGM?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="vincentknight">
+        <a class="episode-page" href="vincentknight.html">
+            <span class="episode-art"><img src="./Images/Podcast/vincentknight.png" alt="A rabbit and a hedgehog recording the podcast" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">69</span>VINCENT KNIGHT<div style="margin-top: 0.2em;font-size: 70%;">our first podcast guest</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Interview: Vincent Knight—Game Theorist" src="https://open.spotify.com/embed/episode/7B1jDFrjm9SqfWDT6gXGcy?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="parableofapolyp">
+        <a class="episode-page" href="parableofapolyp.html">
+            <span class="episode-art"><img src="./Images/Podcast/parableofapolyp.png" alt="An upside-down polyp asking 'Why am I upside down?'" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">70</span>PARABLE OF A POLYP<div style="margin-top: 0.2em;font-size: 70%;">from zero-sum to non-zero-sum</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Parable of a Polyp" src="https://open.spotify.com/embed/episode/5pDflDZZtXSnNAhg3HVt0x?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="furryfriends">
+        <a class="episode-page" href="furryfriends.html">
+            <span class="episode-art"><img src="./Images/Podcast/furryfriends.png" alt="A hedgehog and a crab looking at each other." loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">71</span>FURRY FRIENDS<div style="margin-top: 0.2em;font-size: 70%;">the joy of interspecies camaraderie</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Furry Friends" src="https://open.spotify.com/embed/episode/2Ef9QcgefHbhP8m5U9ILwt?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="crabbucket">
+        <a class="episode-page" href="crabbucket.html">
+            <span class="episode-art"><img src="./Images/Podcast/crabbucket.png" alt="Crabs pulling each other out of a bucket" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">72</span>ARE YOU IN A CRAB BUCKET?<div style="margin-top: 0.2em;font-size: 70%;">how to escape negative-sum games</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Are You a Crab in a Bucket?" src="https://open.spotify.com/embed/episode/4ZgbhSG67yfzTvWmtQhYB6?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="dividual">
+        <a class="episode-page" href="dividual.html">
+            <span class="episode-art"><img src="./Images/Podcast/dividual.png" alt="A rabbit disintegrating" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">73</span>THE ERA OF THE DIVIDUAL<div style="margin-top: 0.2em;font-size: 70%;">are we falling apart?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Dividual—are we falling apart?" src="https://open.spotify.com/embed/episode/4uhvMcH8mefDofkWEPZ7u1?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="podcast-livboeree">
+        <a class="episode-page" href="podcast-livboeree.html">
+            <span class="episode-art"><img src="./Images/Podcast/podcast-livboeree.png" alt="Liv Boeree with a hawk and a dove" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">74</span>LIV BOEREE INTERVIEW<div style="margin-top: 0.2em;font-size: 70%;">a chat with a non-zero hero</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Win-Winning with Liv Boeree" src="https://open.spotify.com/embed/episode/4uRAYp0TSXRL80LIwViloU?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="amicableape">
+        <a class="episode-page" href="amicableape.html">
+            <span class="episode-art"><img src="./Images/Podcast/amicableape.png" alt="A tsetse fly about to bite" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">75</span>AN AMICABLE APE<div style="margin-top: 0.2em;font-size: 70%;">revisiting alignment</div></span>
+        </a>
+        <iframe class="spotify-embed" title="An Amicable Ape—Revisiting Alignment" src="https://open.spotify.com/embed/episode/7LMReCLAjRipQktk7f4DkK?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="alignmentgenerators">
+        <a class="episode-page" href="alignmentgenerators.html">
+            <span class="episode-art"><img src="./Images/Podcast/alignmentgenerators.png" alt="Voltron—the combined robot, illustrating how cooperation makes us more than the sum of our parts" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">76</span>HUMANS ARE ALIGNMENT GENERATORS<div style="margin-top: 0.2em;font-size: 70%;">in the end it was all about the friends we made along the way</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Humans are Alignment Generators" src="https://open.spotify.com/embed/episode/4rFEjuzyoNTIA8aBi0AafB?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="darksideofcooperation">
+        <a class="episode-page" href="darksideofcooperation.html">
+            <span class="episode-art"><img src="./Images/Podcast/darksideofcooperation.png" alt="A whaling ship pursuing a whale" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">77</span>THE DARK SIDE OF COOPERATION<div style="margin-top: 0.2em;font-size: 70%;">dealing with the problems of cooperation first</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Dark Side of Cooperation" src="https://open.spotify.com/embed/episode/1kb27ATNaJQeIlOG8yEnjR?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="dividualstrikesback" style="background-color: #D94E4E88;">
+        <a class="episode-page" href="dividualstrikesback.html">
+            <span class="episode-art"><img src="./Images/Podcast/dividualstrikesback.png" alt="A cube of identical interlocking rooms" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">78</span>THE DIVIDUAL STRIKES BACK<div style="margin-top: 0.2em;font-size: 70%;">why nothing and everything is your fault</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Dividual Strikes Back—Why Nothing and Everything is Your Fault" src="https://open.spotify.com/embed/episode/6nYJaXVlXFVBYvhppHYZoV?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="bayesiangameswithnukes" style="background-color: #D94E4E88;">
+        <a class="episode-page" href="bayesiangameswithnukes.html">
+            <span class="episode-art"><img src="./Images/Podcast/bayesiangameswithnukes.png" alt="Two hawks balancing on a scales—the balance of nuclear deterrence" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">79</span>BAYESIAN GAMES WITH NUKES<div style="margin-top: 0.2em;font-size: 70%;">how we all learned to stop worrying and love the bomb... for a while</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Bayesian Games... with nukes." src="https://open.spotify.com/embed/episode/7MdBu1knlEbVT8FhfAq36m?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="metacrisis" style="background-color: #6e808d88;">
+        <a class="episode-page" href="metacrisis.html">
+            <span class="episode-art"><img src="./Images/Podcast/metacrisis.png" alt="Moloch entwined with the machinery of the metacrisis" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">80</span>WHAT IS THE META-CRISIS?<div style="margin-top: 0.2em;font-size: 70%;">the mother of all coordination problems</div></span>
+        </a>
+        <iframe class="spotify-embed" title="What is the Meta-Crisis?" src="https://open.spotify.com/embed/episode/55X26pfA8ePwwzclUwAcTR?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="naturalalliance">
+        <a class="episode-page" href="naturalalliance.html">
+            <span class="episode-art"><img src="./Images/Podcast/naturalalliance.png" alt="Individuals who want to survive vastly outnumber the few driven to dominate" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">81</span><sup style="font-size: 70%;">THE</sup> NATURAL ALLIANCE OF EVERYONE ELSE<div style="margin-top: 0.2em;font-size: 70%;">alignment as the foundation</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Natural Alliance of Everyone Else" src="https://open.spotify.com/embed/episode/3Q23nvJaXxuJYVPOuOFqW6?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="thetetriseffect" style="background-color: #626D9C88;">
+        <a class="episode-page" href="thetetriseffect.html">
+            <span class="episode-art"><img src="./Images/Podcast/thetetriseffect.png" alt="A jumbled block structure obscuring a simple Tetris piece hidden within it" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">82</span>THE TETRIS EFFECT<div style="margin-top: 0.2em;font-size: 70%;">3d minimalist tetris and the obscuring problem</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Tetris Effect" src="https://open.spotify.com/embed/episode/1r9aswW120N8GLllyKI1H0?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="sayless">
+        <a class="episode-page" href="sayless.html">
+            <span class="episode-art"><img src="./Images/Podcast/sayless.png" alt="A confused bunny at a computer, puzzling over a post" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">83</span>SAY LESS<div style="margin-top: 0.2em;font-size: 70%;">why the "twitters" are indecipherable</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Say Less—why the &quot;twitters&quot; are indecipherable" src="https://open.spotify.com/embed/episode/5cFHdPsdZziwn4QBfZmWqu?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="beliefs">
+        <a class="episode-page" href="beliefs.html">
+            <span class="episode-art"><img src="./Images/Podcast/beliefs.png" alt="Ideas spreading" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">84</span>CONTAGIOUS BELIEFS<div style="margin-top: 0.2em;font-size: 70%;">simulating the spread of ideas</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Contagious Beliefs" src="https://open.spotify.com/embed/episode/3TNT2cKZGDOQ86LfyWIywT?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="inertia">
+        <a class="episode-page" href="inertia.html">
+            <span class="episode-art"><img src="./Images/Podcast/inertia.png" alt="A semagram from Arrival" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">85</span>COULD THINGS BE VERY DIFFERENT?<div style="margin-top: 0.2em;font-size: 70%;">how historical inertia might blind us to optimal solutions</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Could Things be Very Different?" src="https://open.spotify.com/embed/episode/11heEu1thOG2F37k60V26P?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="conscioussignificance">
+        <a class="episode-page" href="conscioussignificance.html">
+            <span class="episode-art"><img src="./Images/Podcast/conscioussignificance.png" alt="A determinism loop diagram" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">86</span>CONSCIOUS SIGNIFICANCE<div style="margin-top: 0.2em;font-size: 70%;">a new approach to free will & determinism</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Conscious Significance" src="https://open.spotify.com/embed/episode/5rcURxxfpGcpbuWiozkBie?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="paradigmshifts">
+        <a class="episode-page" href="paradigmshifts.html">
+            <span class="episode-art"><img src="./Images/Podcast/paradigmshifts.png" alt="A hedgehog refining the 10 commandments" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">87</span>PARADIGM SHIFTS<div style="margin-top: 0.2em;font-size: 70%;">change everything, except almost everything</div></span>
+        </a>
+        <iframe class="spotify-embed" title="Paradigm Shifts—change everything... except almost everything" src="https://open.spotify.com/embed/episode/4VhJqUQV6pZgEAT0jrqgZ8?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="conscioussignificanceimplications">
+        <a class="episode-page" href="conscioussignificanceimplications.html">
+            <span class="episode-art"><img src="./Images/Podcast/conscioussignificanceimplications.png" alt="A repeated cat carving itself" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">88</span>IMPLICATIONS<div style="margin-top: 0.2em;font-size: 70%;">applying a foundational understanding</div></span>
+        </a>
+        <iframe class="spotify-embed" title="The Implications of Conscious Significance" src="https://open.spotify.com/embed/episode/0LuwOZMFyShjvQ34W4sNre?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+    <div class="episode" id="whatifimwrong">
+        <a class="episode-page" href="whatifimwrong.html">
+            <span class="episode-art"><img src="./Images/Podcast/whatifimwrong.png" alt="A cat looking in the mirror and seeing a lion" loading="lazy" data-no-mobile-crop></span>
+            <span class="episode-title"><span class="episode-number">89</span>WHAT IF I'M WRONG<div style="margin-top: 0.2em;font-size: 70%;">... about everything?</div></span>
+        </a>
+        <iframe class="spotify-embed" title="What if I&#x27;m Wrong... about everything?" src="https://open.spotify.com/embed/episode/5eaxeDfl6IelA21oPC2iYi?utm_source=generator" width="100%" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+
+    <script>
+    /* Players load as you scroll near them (loading="lazy"). With this many on one page
+       they would pile up, so a player nobody has touched is reset once it is far away. */
+    (function () {
+        if (!('IntersectionObserver' in window)) return;
+        const seen = new WeakSet();
+        const io = new IntersectionObserver(entries => entries.forEach(e => {
+            const f = e.target;
+            if (e.isIntersecting) { seen.add(f); return; }
+            if (!seen.has(f) || f.dataset.played) return;
+            const fresh = f.cloneNode(false);
+            io.unobserve(f);
+            f.replaceWith(fresh);
+            io.observe(fresh);
+        }), { rootMargin: '4000px 0px' });
+        document.querySelectorAll('.episode iframe').forEach(f => io.observe(f));
+        window.addEventListener('blur', () => setTimeout(() => {
+            const f = document.activeElement;
+            if (f && f.matches('.episode iframe')) f.dataset.played = '1';
+        }));
+    })();
+    </script>
+</body>
+</html>
