@@ -32,119 +32,95 @@
     <meta name="twitter:image" content="https://nonzerosum.games/Images/Social/vincentknight.png">
     <meta name="twitter:title" content="THE NON-ZERO-SUM PODCAST">
     <meta name="twitter:description" content="A podcast where I read my blog to you, and chit-chat a little.">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        $(document).ready(function() {
-            $("#menu").load("menu.html");
-        });
-    </script>
     <style>
-        .podcast-intro { text-align: center; }
-        .podcast-intro .symbol { display: inline-block; transform: rotate(180deg); }
-
-        /* ---------- the list: a player, with "read" beside it ---------- */
-        .episode {
-            position: relative;
+        /* Player on top, post in the middle, episodes along the bottom, on every screen.
+           Everything sits on --page, which follows the colour of the open post. */
+        body {
+            --page: var(--body-bg-color);
             display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-        .episode-player {
-            position: relative;
-            flex: 1;
-            min-width: 0;
-            height: 80px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            border-radius: 12px;
-            background-color: rgba(0, 0, 0, 0.25);
-            color: white;
-            text-align: left;
-            line-height: 1.2;
-        }
-        /* The picture and title show until the player over them has loaded. */
-        .episodes .episode-player img {
-            z-index: auto;     /* style.css lifts and glows images; these belong under the player */
-            filter: none;
-            will-change: auto;
-            flex: 0 0 64px;
-            width: 64px;
-            height: 64px;
+            flex-direction: column;
+            box-sizing: border-box;
+            height: 100vh;
+            height: 100dvh;
             max-width: none;
-            margin-left: 8px;
-            clip-path: inset(0 round 6px);     /* dark mode's image rule cancels border-radius */
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: var(--page);
+            transition: background-color 0.3s ease;
         }
-        .episode iframe.spotify-embed {
+        h1 {     /* for screen readers and search engines */
             position: absolute;
-            top: 0;
-            left: 0;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .player {
+            position: relative;
+            flex: 0 0 80px;
+            box-sizing: border-box;
+            width: calc(100% - 24px);
+            max-width: 800px;
+            margin: 12px auto;
+        }
+        .player iframe {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 80px;
             border: 0;
             border-radius: 12px;
+            visibility: hidden;     /* a hidden player still plays */
         }
-        .episode-read, .close-post {
-            border-radius: 12px;
-            background-color: rgba(0, 0, 0, 0.15);
-            color: white;
-            transition: background-color 0.2s ease;
-        }
-        .episode-read {
-            flex: 0 0 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .episode-read:hover, .close-post:hover { background-color: rgba(0, 0, 0, 0.3); }
-        .close-post, .post { display: none; }
+        .player iframe.current { visibility: visible; }
 
-        /* ---------- reading: squares on the left, player and post beside them ---------- */
-        body.reading { overflow: hidden; }
-        body.reading > :not(.podcast) { visibility: hidden; }
-        .reading .podcast {
-            --side: max(0px, calc(50% - 510px));
-            --rail: 104px;
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            display: flex;
-            padding: 0 var(--side);
-            box-sizing: border-box;
-            background-color: var(--page);     /* the open post's own colour, set below */
-            transition: background-color 0.3s ease;
+        .post {
+            flex: 1;
+            display: block;
+            width: 100%;
+            min-height: 0;
+            border: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
         }
-        .reading .episodes {
-            flex: 0 0 var(--rail);
-            box-sizing: border-box;
-            padding: 0 0 12px 12px;
-            overflow-y: auto;
+        .post.ready { opacity: 1; }
+
+        .episodes {
+            flex: 0 0 auto;
+            display: flex;
+            gap: 10px;
+            padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+            overflow: auto hidden;
             overscroll-behavior: contain;
             scrollbar-width: thin;
+            scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
         }
-        .reading .episode { width: 80px; margin-bottom: 12px; }
-        .reading .episodes .episode-player img { flex-basis: 80px; width: 80px; height: 80px; margin: 0; clip-path: inset(0 round 12px); }
-        .reading .episode:not(.current) iframe.spotify-embed { visibility: hidden; }   /* still plays */
-        .reading .episode-player { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15); }
-        .reading .episode-player span { display: none; }
-        .reading .episode-read {
-            position: absolute;
-            inset: 0;
-            font-size: 0;
-            background-color: transparent;
-            transition: none;
+        .episode {
+            position: relative;
+            flex: 0 0 80px;
+            height: 80px;
+            border-radius: 12px;
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
         }
-        .reading .episode-read:hover { background-color: rgba(255, 255, 255, 0.2); }
-        .reading .episode.current .episode-player { box-shadow: 0 0 0 4px white; }
-        .reading .episode.current iframe.spotify-embed {
-            position: fixed;
-            z-index: 1;
-            top: 12px;
-            left: calc(var(--side) + var(--rail) + 8px);
-            width: calc(100% - 2 * var(--side) - var(--rail) - 20px);
+        .episode img {
+            display: block;
+            width: 80px;
+            height: 80px;
+            max-width: none;
+            clip-path: inset(0 round 12px);
         }
-        .reading .episode.playing:not(.current)::after {
-            content: '\2026';
+        @media (max-height: 500px) {     /* a phone on its side */
+            .player { margin: 6px auto; }
+            .episodes { padding-top: 6px; padding-bottom: 6px; }
+            .episode { flex-basis: 50px; height: 50px; }
+            .episode img { width: 50px; height: 50px; }
+        }
+        .episode:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6); }
+        .episode.current { box-shadow: 0 0 0 4px white; }
+        .episode.playing:not(.current)::after {
+            content: '\2026';     /* the More Sugar Extras soundwave */
             position: absolute;
             right: 4px;
             bottom: 4px;
@@ -155,488 +131,155 @@
             color: black;
             font-family: 'MoreSugarExtras';
             font-size: 18px;
+            font-style: normal;
             line-height: 26px;
             text-align: center;
-            pointer-events: none;
-        }
-        .reading .close-post {
-            position: sticky;
-            top: 0;
-            z-index: 2;
-            display: block;
-            width: 80px;
-            height: 68px;
-            margin: 0 0 12px;
-            padding: 12px 0 0;
-            border: 0;
-            border-radius: 0 0 12px 12px;
-            background-color: var(--page);     /* solid, so the squares slide away under it */
-            transition: background-color 0.3s ease;
-            font-family: 'MoreSugarExtras';
-            font-size: 40px;
-            line-height: 1;
-            cursor: pointer;
-        }
-        .reading .close-post:hover { opacity: 0.75; }
-        .reading .post {
-            flex: 1;
-            display: block;
-            min-width: 0;
-            height: calc(100% - 104px);
-            margin-top: 104px;
-            border: 0;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        .reading .post.ready { opacity: 1; }
-
-        /* On a phone the squares run along the bottom, so the post keeps the full width. */
-        @media (max-width: 700px) {
-            .podcast { margin: 0 -12px; }     /* Spotify's player needs about 300px */
-            .episode { gap: 6px; }
-            .episode-read { flex-basis: 48px; font-size: 80%; }
-            .reading .podcast { margin: 0; }
-            .reading .podcast { --side: 0px; --rail: 0px; flex-direction: column-reverse; }
-            .reading .episodes {
-                display: flex;
-                flex: 0 0 auto;
-                gap: 10px;
-                padding: 10px 10px calc(10px + env(safe-area-inset-bottom)) 0;
-                overflow: auto hidden;
-            }
-            .reading .episode { flex: 0 0 80px; margin: 0; }
-            .reading .close-post {
-                left: 0;
-                flex: 0 0 60px;
-                height: 80px;
-                margin: 0 -10px 0 0;
-                padding: 0;
-                border-radius: 0 12px 12px 0;
-            }
-            .reading .post { width: 100%; height: auto; }
         }
     </style>
 </head>
 <body>
-    <div id="menu"></div>
     <h1>THE PODCAST</h1>
 
-    <img src="./Images/Content/Vince_Podcast.png" alt="A rabbit and a hedgehog recording the podcast">
+    <div class="player"></div>
+    <iframe class="post" title="The post"></iframe>
 
-    <p class="podcast-intro">A podcast where I read my blog to you, and chit-chat a little.</p>
+    <!-- One tile per episode, in podcast order. Add each new episode at the end:
+         id is the post's name, data-episode is the Spotify id, and the picture is its cover.
 
-    <p class="podcast-intro"><a href="#whatifimwrong">latest episode <span class="symbol">]</span></a></p>
-
-    <!-- One block per episode, in podcast order. Add each new episode at the bottom,
-         and point the "latest episode" link above at its id.
-         data-episode is the Spotify id; the "read" link is the post. -->
-    <div class="podcast">
-        <div class="episodes">
-            <button class="close-post" type="button" aria-label="Close the post">&#937;</button>
-            <div class="episode" id="aboutme" data-episode="2NGJrB0Nq8GF18827KRXN5">
-                <div class="episode-player"><img src="./Images/Podcast/aboutme.jpg" alt="" loading="lazy"><span>Non-Zero-Sum James</span></div>
-                <a class="episode-read" href="aboutme.html" aria-label="Read Non-Zero-Sum James">read</a>
-            </div>
-            <div class="episode" id="whatarenonzerosumgames" data-episode="58wQGyIUQ0VmDCq7qxiL1q">
-                <div class="episode-player"><img src="./Images/Podcast/whatarenonzerosumgames.jpg" alt="" loading="lazy"><span>What are Non-Zero-Sum Games?</span></div>
-                <a class="episode-read" href="whatarenonzerosumgames.html" aria-label="Read What are Non-Zero-Sum Games?">read</a>
-            </div>
-            <div class="episode" id="whoismoloch" data-episode="1fn1jRD2jd6TZ5sS6jQnbZ">
-                <div class="episode-player"><img src="./Images/Podcast/whoismoloch.jpg" alt="" loading="lazy"><span>Who is Moloch?</span></div>
-                <a class="episode-read" href="whoismoloch.html" aria-label="Read Who is Moloch?">read</a>
-            </div>
-            <div class="episode" id="manifestationsofmoloch" data-episode="0h4dnDJrNj4dlDFsIlZ5EG">
-                <div class="episode-player"><img src="./Images/Podcast/manifestationsofmoloch.jpg" alt="" loading="lazy"><span>4 Ways Moloch is Ruining Your Life</span></div>
-                <a class="episode-read" href="manifestationsofmoloch.html" aria-label="Read 4 Ways Moloch is Ruining Your Life">read</a>
-            </div>
-            <div class="episode" id="molochtheactualstory" data-episode="4nvbEBj0imioxPW6KasZXe">
-                <div class="episode-player"><img src="./Images/Podcast/molochtheactualstory.jpg" alt="" loading="lazy"><span>Moloch&#x27;s Demise ~ Solving the Original Problem</span></div>
-                <a class="episode-read" href="molochtheactualstory.html" aria-label="Read Moloch&#x27;s Demise ~ Solving the Original Problem">read</a>
-            </div>
-            <div class="episode" id="unlockingsolutions" data-episode="4bO5CbfTlMNOKiOXyw4yFl">
-                <div class="episode-player"><img src="./Images/Podcast/unlockingsolutions.jpg" alt="" loading="lazy"><span>Unlocking Solutions</span></div>
-                <a class="episode-read" href="unlockingsolutions.html" aria-label="Read Unlocking Solutions">read</a>
-            </div>
-            <div class="episode" id="nonzeroherolivboeree" data-episode="1YYMCJSCsA23YLI3HQ0drt">
-                <div class="episode-player"><img src="./Images/Podcast/nonzeroherolivboeree.jpg" alt="" loading="lazy"><span>Liv Boeree ~ Non-Zero Hero</span></div>
-                <a class="episode-read" href="nonzeroherolivboeree.html" aria-label="Read Liv Boeree ~ Non-Zero Hero">read</a>
-            </div>
-            <div class="episode" id="gametheory" data-episode="5xodvTtqnAO4XsSdG3kYyf">
-                <div class="episode-player"><img src="./Images/Podcast/gametheory.jpg" alt="" loading="lazy"><span>Why Game Theory?</span></div>
-                <a class="episode-read" href="gametheory.html" aria-label="Read Why Game Theory?">read</a>
-            </div>
-            <div class="episode" id="nashequilibrium" data-episode="7eP9T3pIFEPfoeefM6Shxb">
-                <div class="episode-player"><img src="./Images/Podcast/nashequilibrium.jpg" alt="" loading="lazy"><span>The Real Reason You Stop at a Red</span></div>
-                <a class="episode-read" href="nashequilibrium.html" aria-label="Read The Real Reason You Stop at a Red">read</a>
-            </div>
-            <div class="episode" id="paretoefficiency" data-episode="55F1PtYSrh3FwESQn5LLvk">
-                <div class="episode-player"><img src="./Images/Podcast/paretoefficiency.jpg" alt="" loading="lazy"><span>Costless Kindness</span></div>
-                <a class="episode-read" href="paretoefficiency.html" aria-label="Read Costless Kindness">read</a>
-            </div>
-            <div class="episode" id="itssubjective" data-episode="161g1DLFwawVgde3kMLVkW">
-                <div class="episode-player"><img src="./Images/Podcast/itssubjective.jpg" alt="" loading="lazy"><span>It&#x27;s Subjective</span></div>
-                <a class="episode-read" href="itssubjective.html" aria-label="Read It&#x27;s Subjective">read</a>
-            </div>
-            <div class="episode" id="prisonersdilemma" data-episode="5K07w5nZYalUsnzvgPWO8V">
-                <div class="episode-player"><img src="./Images/Podcast/prisonersdilemma.jpg" alt="" loading="lazy"><span>The Prisoner&#x27;s Dilemma ~ a Problematic Poster Child</span></div>
-                <a class="episode-read" href="prisonersdilemma.html" aria-label="Read The Prisoner&#x27;s Dilemma ~ a Problematic Poster Child">read</a>
-            </div>
-            <div class="episode" id="dilemmasdilemma" data-episode="5pQWWnHPpK6zd2U4LS5kEP">
-                <div class="episode-player"><img src="./Images/Podcast/dilemmasdilemma.jpg" alt="" loading="lazy"><span>The Dilemma&#x27;s Dilemma</span></div>
-                <a class="episode-read" href="dilemmasdilemma.html" aria-label="Read The Dilemma&#x27;s Dilemma">read</a>
-            </div>
-            <div class="episode" id="staghunt" data-episode="2b1slPQefLH9WmBfRrjfcz">
-                <div class="episode-player"><img src="./Images/Podcast/staghunt.jpg" alt="" loading="lazy"><span>The Stag Hunt</span></div>
-                <a class="episode-read" href="staghunt.html" aria-label="Read The Stag Hunt">read</a>
-            </div>
-            <div class="episode" id="socialdilemmas" data-episode="2hDKgHCjJ7rSpq9yYb29nW">
-                <div class="episode-player"><img src="./Images/Podcast/socialdilemmas.jpg" alt="" loading="lazy"><span>Social Dilemmas</span></div>
-                <a class="episode-read" href="socialdilemmas.html" aria-label="Read Social Dilemmas">read</a>
-            </div>
-            <div class="episode" id="ultimatumgame" data-episode="4w7v4tt1nj4g1xOaNIw4hC">
-                <div class="episode-player"><img src="./Images/Podcast/ultimatumgame.jpg" alt="" loading="lazy"><span>The Ultimatum Game</span></div>
-                <a class="episode-read" href="ultimatumgame.html" aria-label="Read The Ultimatum Game">read</a>
-            </div>
-            <div class="episode" id="chicken" data-episode="2iU7JhXkaulo282JIFy9ve">
-                <div class="episode-player"><img src="./Images/Podcast/chicken.jpg" alt="" loading="lazy"><span>Arusha Perpetual Chicken</span></div>
-                <a class="episode-read" href="chicken.html" aria-label="Read Arusha Perpetual Chicken">read</a>
-            </div>
-            <div class="episode" id="battleofthesexes" data-episode="7EzT9f3ZnNY5e1PJJG5pii">
-                <div class="episode-player"><img src="./Images/Podcast/battleofthesexes.jpg" alt="" loading="lazy"><span>Movie Night</span></div>
-                <a class="episode-read" href="battleofthesexes.html" aria-label="Read Movie Night">read</a>
-            </div>
-            <div class="episode" id="diminishingreturns" data-episode="45aIJuDVgIk9bXvrHn392e">
-                <div class="episode-player"><img src="./Images/Podcast/diminishingreturns.jpg" alt="" loading="lazy"><span>Diminishing Returns ~ On Happiness</span></div>
-                <a class="episode-read" href="diminishingreturns.html" aria-label="Read Diminishing Returns ~ On Happiness">read</a>
-            </div>
-            <div class="episode" id="absolutevsrelative" data-episode="3yA1FqGiQ7iZvfmmVvFdaM">
-                <div class="episode-player"><img src="./Images/Podcast/absolutevsrelative.jpg" alt="" loading="lazy"><span>Relative Gains ~ How not to Measure Success</span></div>
-                <a class="episode-read" href="absolutevsrelative.html" aria-label="Read Relative Gains ~ How not to Measure Success">read</a>
-            </div>
-            <div class="episode" id="globalisation" data-episode="1F3Jwi5uI42WdzsPWaIcIu">
-                <div class="episode-player"><img src="./Images/Podcast/globalisation.jpg" alt="" loading="lazy"><span>Evil Globalisation ~ and how it&#x27;s Eliminating Global Poverty</span></div>
-                <a class="episode-read" href="globalisation.html" aria-label="Read Evil Globalisation ~ and how it&#x27;s Eliminating Global Poverty">read</a>
-            </div>
-            <div class="episode" id="capitalism" data-episode="4uehYBm3pd27HevDvb3WoU">
-                <div class="episode-player"><img src="./Images/Podcast/capitalism.jpg" alt="" loading="lazy"><span>Capitalism ~ a Zero-Sum Game?</span></div>
-                <a class="episode-read" href="capitalism.html" aria-label="Read Capitalism ~ a Zero-Sum Game?">read</a>
-            </div>
-            <div class="episode" id="kindnessequation" data-episode="6LsH5f4UTApevsGKpDr05d">
-                <div class="episode-player"><img src="./Images/Podcast/kindnessequation.jpg" alt="" loading="lazy"><span>A Kindness Equation</span></div>
-                <a class="episode-read" href="kindnessequation.html" aria-label="Read A Kindness Equation">read</a>
-            </div>
-            <div class="episode" id="positivedoublestandard" data-episode="26XYBdhbn0tMcP9tQkNZHA">
-                <div class="episode-player"><img src="./Images/Podcast/positivedoublestandard.jpg" alt="" loading="lazy"><span>A Positive Double Standard</span></div>
-                <a class="episode-read" href="positivedoublestandard.html" aria-label="Read A Positive Double Standard">read</a>
-            </div>
-            <div class="episode" id="morallicensing1" data-episode="5bloFn7YFihIJ2oIZrTnoa">
-                <div class="episode-player"><img src="./Images/Podcast/morallicensing1.jpg" alt="" loading="lazy"><span>Moral Licensing ~ the makings of a very Negative-Sum Game</span></div>
-                <a class="episode-read" href="morallicensing1.html" aria-label="Read Moral Licensing ~ the makings of a very Negative-Sum Game">read</a>
-            </div>
-            <div class="episode" id="morallicensing2" data-episode="0jXEkIFAhZa1wKv57KdTwV">
-                <div class="episode-player"><img src="./Images/Podcast/morallicensing2.jpg" alt="" loading="lazy"><span>Negative Moral Licensing ~ the even eviler twin</span></div>
-                <a class="episode-read" href="morallicensing2.html" aria-label="Read Negative Moral Licensing ~ the even eviler twin">read</a>
-            </div>
-            <div class="episode" id="betterrecycling" data-episode="0v2U1xuFJpPygCvqCCiAoB">
-                <div class="episode-player"><img src="./Images/Podcast/betterrecycling.jpg" alt="" loading="lazy"><span>8 Bottles ~ a Simple Recycling Idea</span></div>
-                <a class="episode-read" href="betterrecycling.html" aria-label="Read 8 Bottles ~ a Simple Recycling Idea">read</a>
-            </div>
-            <div class="episode" id="betterrecycling2" data-episode="4geH2mPYfwKbI6Jd6yIsXz">
-                <div class="episode-player"><img src="./Images/Podcast/betterrecycling2.jpg" alt="" loading="lazy"><span>Putting it on Plastic</span></div>
-                <a class="episode-read" href="betterrecycling2.html" aria-label="Read Putting it on Plastic">read</a>
-            </div>
-            <div class="episode" id="betterrecycling3" data-episode="7syZjALUMRC3I55ONAucXV">
-                <div class="episode-player"><img src="./Images/Podcast/betterrecycling3.jpg" alt="" loading="lazy"><span>Looking to the Future ~ a simple recycling idea: part 3</span></div>
-                <a class="episode-read" href="betterrecycling3.html" aria-label="Read Looking to the Future ~ a simple recycling idea: part 3">read</a>
-            </div>
-            <div class="episode" id="wedontletpeopledie" data-episode="337nkJJgo1dtaCAXCO16AJ">
-                <div class="episode-player"><img src="./Images/Podcast/wedontletpeopledie.jpg" alt="" loading="lazy"><span>We Don&#x27;t Just Let People Die ~ so what next?</span></div>
-                <a class="episode-read" href="wedontletpeopledie.html" aria-label="Read We Don&#x27;t Just Let People Die ~ so what next?">read</a>
-            </div>
-            <div class="episode" id="goodhartslaw" data-episode="2skRsIRA2Zf7QBhxszlTfy">
-                <div class="episode-player"><img src="./Images/Podcast/goodhartslaw.jpg" alt="" loading="lazy"><span>Goodhart&#x27;s Law ~ the problem with singular goals</span></div>
-                <a class="episode-read" href="goodhartslaw.html" aria-label="Read Goodhart&#x27;s Law ~ the problem with singular goals">read</a>
-            </div>
-            <div class="episode" id="saidi" data-episode="6Ah2NFQJ4Mo6lMvOhza2Fm">
-                <div class="episode-player"><img src="./Images/Podcast/saidi.jpg" alt="" loading="lazy"><span>Saidi, My Friend</span></div>
-                <a class="episode-read" href="saidi.html" aria-label="Read Saidi, My Friend">read</a>
-            </div>
-            <div class="episode" id="effortocracy" data-episode="7zYsYYGXjkoZ4JkVgx0uCo">
-                <div class="episode-player"><img src="./Images/Podcast/effortocracy.jpg" alt="" loading="lazy"><span>Effortocracy ~ I&#x27;ve had meritocracy all wrong</span></div>
-                <a class="episode-read" href="effortocracy.html" aria-label="Read Effortocracy ~ I&#x27;ve had meritocracy all wrong">read</a>
-            </div>
-            <div class="episode" id="savinglives" data-episode="7lOMYMr1W5OWBtHocKKxxe">
-                <div class="episode-player"><img src="./Images/Podcast/savinglives.jpg" alt="" loading="lazy"><span>Saving Lives Reduces Overpopulation</span></div>
-                <a class="episode-read" href="savinglives.html" aria-label="Read Saving Lives Reduces Overpopulation">read</a>
-            </div>
-            <div class="episode" id="poverty" data-episode="5Y7n9qNeakby8p37g9KfnT">
-                <div class="episode-player"><img src="./Images/Podcast/poverty.jpg" alt="" loading="lazy"><span>Why People in Poverty Make Poor Decisions</span></div>
-                <a class="episode-read" href="poverty.html" aria-label="Read Why People in Poverty Make Poor Decisions">read</a>
-            </div>
-            <div class="episode" id="rightsliberties" data-episode="2L4pHh9N6HZxkYsHUpTKEm">
-                <div class="episode-player"><img src="./Images/Podcast/rightsliberties.jpg" alt="" loading="lazy"><span>Rights &amp; Liberties—are opposites</span></div>
-                <a class="episode-read" href="rightsliberties.html" aria-label="Read Rights &amp; Liberties—are opposites">read</a>
-            </div>
-            <div class="episode" id="painejustice" data-episode="1hG9kIOy4TYshMEruKK3XD">
-                <div class="episode-player"><img src="./Images/Podcast/painejustice.jpg" alt="" loading="lazy"><span>Paine on Economic Justice</span></div>
-                <a class="episode-read" href="painejustice.html" aria-label="Read Paine on Economic Justice">read</a>
-            </div>
-            <div class="episode" id="nomatterwhereyougetto" data-episode="6focIFYesUetVvBJDBmSC0">
-                <div class="episode-player"><img src="./Images/Podcast/nomatterwhereyougetto.jpg" alt="" loading="lazy"><span>No Matter Where You Get To... There You Are</span></div>
-                <a class="episode-read" href="nomatterwhereyougetto.html" aria-label="Read No Matter Where You Get To... There You Are">read</a>
-            </div>
-            <div class="episode" id="npc" data-episode="3yb5BiznUBCDLjwCYaZmdA">
-                <div class="episode-player"><img src="./Images/Podcast/npc.jpg" alt="" loading="lazy"><span>The NPC → MC Spectrum</span></div>
-                <a class="episode-read" href="npc.html" aria-label="Read The NPC → MC Spectrum">read</a>
-            </div>
-            <div class="episode" id="masculinity" data-episode="58o5XdZCCAYW8qOKSKkuXM">
-                <div class="episode-player"><img src="./Images/Podcast/masculinity.jpg" alt="" loading="lazy"><span>Masculinity—a case for courage</span></div>
-                <a class="episode-read" href="masculinity.html" aria-label="Read Masculinity—a case for courage">read</a>
-            </div>
-            <div class="episode" id="oneperson" data-episode="7AQm64y0EHONDUg1zAtwyP">
-                <div class="episode-player"><img src="./Images/Podcast/oneperson.jpg" alt="" loading="lazy"><span>What Can One Person do?—Alexei Navalny</span></div>
-                <a class="episode-read" href="oneperson.html" aria-label="Read What Can One Person do?—Alexei Navalny">read</a>
-            </div>
-            <div class="episode" id="whycooperate1" data-episode="39lei249kVSqbPpSSjLXSr">
-                <div class="episode-player"><img src="./Images/Podcast/whycooperate1.jpg" alt="" loading="lazy"><span>Why Cooperate?—Andrew Tane Glen introduces the super-defector</span></div>
-                <a class="episode-read" href="whycooperate1.html" aria-label="Read Why Cooperate?—Andrew Tane Glen introduces the super-defector">read</a>
-            </div>
-            <div class="episode" id="whycooperate2" data-episode="3xARp4lEFZ9rhpFGLcQcF7">
-                <div class="episode-player"><img src="./Images/Podcast/whycooperate2.jpg" alt="" loading="lazy"><span>Why Cooperate?—Part 2</span></div>
-                <a class="episode-read" href="whycooperate2.html" aria-label="Read Why Cooperate?—Part 2">read</a>
-            </div>
-            <div class="episode" id="whycooperate3" data-episode="04BAXvtYBGHntgcOQRm6vp">
-                <div class="episode-player"><img src="./Images/Podcast/whycooperate3.jpg" alt="" loading="lazy"><span>The End of Morality</span></div>
-                <a class="episode-read" href="whycooperate3.html" aria-label="Read The End of Morality">read</a>
-            </div>
-            <div class="episode" id="why" data-episode="6nK6vHC7gLE5UL3ViGitBb">
-                <div class="episode-player"><img src="./Images/Podcast/why.jpg" alt="" loading="lazy"><span>Why?—Can we have both fairness &amp; progress?</span></div>
-                <a class="episode-read" href="why.html" aria-label="Read Why?—Can we have both fairness &amp; progress?">read</a>
-            </div>
-            <div class="episode" id="alignment1" data-episode="1wfWU23uSyeRJzoMeTQ2U3">
-                <div class="episode-player"><img src="./Images/Podcast/alignment1.jpg" alt="" loading="lazy"><span>The Alignment Problem No One is Talking About—What is Alignment?</span></div>
-                <a class="episode-read" href="alignment1.html" aria-label="Read The Alignment Problem No One is Talking About—What is Alignment?">read</a>
-            </div>
-            <div class="episode" id="alignment2" data-episode="7EeoYS2xVaZbotRPkYzvpZ">
-                <div class="episode-player"><img src="./Images/Podcast/alignment2.jpg" alt="" loading="lazy"><span>The Alignment Problem No One is Talking About—Humanity&#x27;s Alignment Problem</span></div>
-                <a class="episode-read" href="alignment2.html" aria-label="Read The Alignment Problem No One is Talking About—Humanity&#x27;s Alignment Problem">read</a>
-            </div>
-            <div class="episode" id="alignment3" data-episode="78CbTPsExLjpSl6zfT1m2U">
-                <div class="episode-player"><img src="./Images/Podcast/alignment3.jpg" alt="" loading="lazy"><span>The Alignment Problem No One is Talking About—Getting Aligned Through History</span></div>
-                <a class="episode-read" href="alignment3.html" aria-label="Read The Alignment Problem No One is Talking About—Getting Aligned Through History">read</a>
-            </div>
-            <div class="episode" id="alignment4" data-episode="0wz2a1HUej8tE7ZkHJO4Wj">
-                <div class="episode-player"><img src="./Images/Podcast/alignment4.jpg" alt="" loading="lazy"><span>The Alignment Problem No One is Talking About—The SCALE of the Issue</span></div>
-                <a class="episode-read" href="alignment4.html" aria-label="Read The Alignment Problem No One is Talking About—The SCALE of the Issue">read</a>
-            </div>
-            <div class="episode" id="alignment5" data-episode="1grlpsYL7qxfI4g6uTlKjV">
-                <div class="episode-player"><img src="./Images/Podcast/alignment5.jpg" alt="" loading="lazy"><span>The Alignment Problem No One is Talking About—Can AI Help?</span></div>
-                <a class="episode-read" href="alignment5.html" aria-label="Read The Alignment Problem No One is Talking About—Can AI Help?">read</a>
-            </div>
-            <div class="episode" id="alignment6" data-episode="0pD5TQ7UaR1F1ROQK5pyn4">
-                <div class="episode-player"><img src="./Images/Podcast/alignment6.jpg" alt="" loading="lazy"><span>The Alignment Problem No One is Talking About—Solutions</span></div>
-                <a class="episode-read" href="alignment6.html" aria-label="Read The Alignment Problem No One is Talking About—Solutions">read</a>
-            </div>
-            <div class="episode" id="polymaths1" data-episode="2b6K5n6aqerP0STwTWh5uw">
-                <div class="episode-player"><img src="./Images/Podcast/polymaths1.jpg" alt="" loading="lazy"><span>An Argument for Analogies—Polymaths 1/3</span></div>
-                <a class="episode-read" href="polymaths1.html" aria-label="Read An Argument for Analogies—Polymaths 1/3">read</a>
-            </div>
-            <div class="episode" id="polymaths2" data-episode="24DI8Nlj24qM2gXLYERLjS">
-                <div class="episode-player"><img src="./Images/Podcast/polymaths2.jpg" alt="" loading="lazy"><span>The Whole Kitten Cavoodle—Polymaths 2/3</span></div>
-                <a class="episode-read" href="polymaths2.html" aria-label="Read The Whole Kitten Cavoodle—Polymaths 2/3">read</a>
-            </div>
-            <div class="episode" id="polymaths3" data-episode="63u7yIYJ8r391W5pp14xaQ">
-                <div class="episode-player"><img src="./Images/Podcast/polymaths3.jpg" alt="" loading="lazy"><span>What About Us—Polymaths 3/3</span></div>
-                <a class="episode-read" href="polymaths3.html" aria-label="Read What About Us—Polymaths 3/3">read</a>
-            </div>
-            <div class="episode" id="crappydrawings" data-episode="1GA8ZS5I0vrGHU2G0ml1V2">
-                <div class="episode-player"><img src="./Images/Podcast/crappydrawings.jpg" alt="" loading="lazy"><span>Why I&#x27;m Keeping My Crappy Drawings</span></div>
-                <a class="episode-read" href="crappydrawings.html" aria-label="Read Why I&#x27;m Keeping My Crappy Drawings">read</a>
-            </div>
-            <div class="episode" id="creativeprinciples" data-episode="7FupI7CKTv1d0fb54xDTbm">
-                <div class="episode-player"><img src="./Images/Podcast/creativeprinciples.jpg" alt="" loading="lazy"><span>5 Creative Principles</span></div>
-                <a class="episode-read" href="creativeprinciples.html" aria-label="Read 5 Creative Principles">read</a>
-            </div>
-            <div class="episode" id="collaborativecorner" data-episode="39uNO6Nt5mH9xpODtQ3ar0">
-                <div class="episode-player"><img src="./Images/Podcast/collaborativecorner.jpg" alt="" loading="lazy"><span>Collaborative Corner</span></div>
-                <a class="episode-read" href="collaborativecorner.html" aria-label="Read Collaborative Corner">read</a>
-            </div>
-            <div class="episode" id="takingcredit" data-episode="4fCNYjzb6wy7DLIJF2XljJ">
-                <div class="episode-player"><img src="./Images/Podcast/takingcredit.jpg" alt="" loading="lazy"><span>Taking Credit</span></div>
-                <a class="episode-read" href="takingcredit.html" aria-label="Read Taking Credit">read</a>
-            </div>
-            <div class="episode" id="cosmiclottery" data-episode="1klkw0G9w3VTvEwUlskVdo">
-                <div class="episode-player"><img src="./Images/Podcast/cosmiclottery.jpg" alt="" loading="lazy"><span>The Cosmic Lottery—a prelude to emergence.</span></div>
-                <a class="episode-read" href="cosmiclottery.html" aria-label="Read The Cosmic Lottery—a prelude to emergence.">read</a>
-            </div>
-            <div class="episode" id="conwaysgame" data-episode="0hifdNkZSMk0hQ7tLZm5h5">
-                <div class="episode-player"><img src="./Images/Podcast/conwaysgame.jpg" alt="" loading="lazy"><span>Conway&#x27;s Game—Emergence 2/8</span></div>
-                <a class="episode-read" href="conwaysgame.html" aria-label="Read Conway&#x27;s Game—Emergence 2/8">read</a>
-            </div>
-            <div class="episode" id="emergencevsentropy" data-episode="05Kd25uVYa1vWXabbhMMwG">
-                <div class="episode-player"><img src="./Images/Podcast/emergencevsentropy.jpg" alt="" loading="lazy"><span>Emergence vs Entropy—a Universal Paradox</span></div>
-                <a class="episode-read" href="emergencevsentropy.html" aria-label="Read Emergence vs Entropy—a Universal Paradox">read</a>
-            </div>
-            <div class="episode" id="graviton" data-episode="3oEwEdXyW2yM68nEZmkhKH">
-                <div class="episode-player"><img src="./Images/Podcast/graviton.jpg" alt="" loading="lazy"><span>Emergent Gravity</span></div>
-                <a class="episode-read" href="graviton.html" aria-label="Read Emergent Gravity">read</a>
-            </div>
-            <div class="episode" id="substrates" data-episode="3GnZFe4Yhy9MD2VPDlwcA3">
-                <div class="episode-player"><img src="./Images/Podcast/substrates.jpg" alt="" loading="lazy"><span>On the Shoulders of Substrates</span></div>
-                <a class="episode-read" href="substrates.html" aria-label="Read On the Shoulders of Substrates">read</a>
-            </div>
-            <div class="episode" id="replicators" data-episode="0268qxnUWE8qTkWmEcum5n">
-                <div class="episode-player"><img src="./Images/Podcast/replicators.jpg" alt="" loading="lazy"><span>Replicators—The Pandoran Children of Emergence</span></div>
-                <a class="episode-read" href="replicators.html" aria-label="Read Replicators—The Pandoran Children of Emergence">read</a>
-            </div>
-            <div class="episode" id="emergenceisbeautiful" data-episode="4xl0UP4vNQyn9KdIUK02CM">
-                <div class="episode-player"><img src="./Images/Podcast/emergenceisbeautiful.jpg" alt="" loading="lazy"><span>Emergence is Beautiful</span></div>
-                <a class="episode-read" href="emergenceisbeautiful.html" aria-label="Read Emergence is Beautiful">read</a>
-            </div>
-            <div class="episode" id="emergencespirals" data-episode="3f6FncKCRDFG0O5BiZYMRc">
-                <div class="episode-player"><img src="./Images/Podcast/emergencespirals.jpg" alt="" loading="lazy"><span>Emergence Spirals</span></div>
-                <a class="episode-read" href="emergencespirals.html" aria-label="Read Emergence Spirals">read</a>
-            </div>
-            <div class="episode" id="leadership" data-episode="4konm9ba1vSgZmuXywwFGM">
-                <div class="episode-player"><img src="./Images/Podcast/leadership.jpg" alt="" loading="lazy"><span>Coach Krohn on Leadership</span></div>
-                <a class="episode-read" href="leadership.html" aria-label="Read Coach Krohn on Leadership">read</a>
-            </div>
-            <div class="episode" id="vincentknight" data-episode="7B1jDFrjm9SqfWDT6gXGcy">
-                <div class="episode-player"><img src="./Images/Podcast/vincentknight.jpg" alt="" loading="lazy"><span>Interview: Vincent Knight—Game Theorist</span></div>
-                <a class="episode-read" href="vincentknight.html" aria-label="Read Interview: Vincent Knight—Game Theorist">read</a>
-            </div>
-            <div class="episode" id="parableofapolyp" data-episode="5pDflDZZtXSnNAhg3HVt0x">
-                <div class="episode-player"><img src="./Images/Podcast/parableofapolyp.jpg" alt="" loading="lazy"><span>Parable of a Polyp</span></div>
-                <a class="episode-read" href="parableofapolyp.html" aria-label="Read Parable of a Polyp">read</a>
-            </div>
-            <div class="episode" id="furryfriends" data-episode="2Ef9QcgefHbhP8m5U9ILwt">
-                <div class="episode-player"><img src="./Images/Podcast/furryfriends.jpg" alt="" loading="lazy"><span>Furry Friends</span></div>
-                <a class="episode-read" href="furryfriends.html" aria-label="Read Furry Friends">read</a>
-            </div>
-            <div class="episode" id="crabbucket" data-episode="4ZgbhSG67yfzTvWmtQhYB6">
-                <div class="episode-player"><img src="./Images/Podcast/crabbucket.jpg" alt="" loading="lazy"><span>Are You a Crab in a Bucket?</span></div>
-                <a class="episode-read" href="crabbucket.html" aria-label="Read Are You a Crab in a Bucket?">read</a>
-            </div>
-            <div class="episode" id="dividual" data-episode="4uhvMcH8mefDofkWEPZ7u1">
-                <div class="episode-player"><img src="./Images/Podcast/dividual.jpg" alt="" loading="lazy"><span>The Dividual—are we falling apart?</span></div>
-                <a class="episode-read" href="dividual.html" aria-label="Read The Dividual—are we falling apart?">read</a>
-            </div>
-            <div class="episode" id="podcast-livboeree" data-episode="4uRAYp0TSXRL80LIwViloU">
-                <div class="episode-player"><img src="./Images/Podcast/podcast-livboeree.jpg" alt="" loading="lazy"><span>Win-Winning with Liv Boeree</span></div>
-                <a class="episode-read" href="podcast-livboeree.html" aria-label="Read Win-Winning with Liv Boeree">read</a>
-            </div>
-            <div class="episode" id="amicableape" data-episode="7LMReCLAjRipQktk7f4DkK">
-                <div class="episode-player"><img src="./Images/Podcast/amicableape.jpg" alt="" loading="lazy"><span>An Amicable Ape—Revisiting Alignment</span></div>
-                <a class="episode-read" href="amicableape.html" aria-label="Read An Amicable Ape—Revisiting Alignment">read</a>
-            </div>
-            <div class="episode" id="alignmentgenerators" data-episode="4rFEjuzyoNTIA8aBi0AafB">
-                <div class="episode-player"><img src="./Images/Podcast/alignmentgenerators.jpg" alt="" loading="lazy"><span>Humans are Alignment Generators</span></div>
-                <a class="episode-read" href="alignmentgenerators.html" aria-label="Read Humans are Alignment Generators">read</a>
-            </div>
-            <div class="episode" id="darksideofcooperation" data-episode="1kb27ATNaJQeIlOG8yEnjR">
-                <div class="episode-player"><img src="./Images/Podcast/darksideofcooperation.jpg" alt="" loading="lazy"><span>The Dark Side of Cooperation</span></div>
-                <a class="episode-read" href="darksideofcooperation.html" aria-label="Read The Dark Side of Cooperation">read</a>
-            </div>
-            <div class="episode" id="dividualstrikesback" data-episode="6nYJaXVlXFVBYvhppHYZoV">
-                <div class="episode-player"><img src="./Images/Podcast/dividualstrikesback.jpg" alt="" loading="lazy"><span>The Dividual Strikes Back—Why Nothing and Everything is Your Fault</span></div>
-                <a class="episode-read" href="dividualstrikesback.html" aria-label="Read The Dividual Strikes Back—Why Nothing and Everything is Your Fault">read</a>
-            </div>
-            <div class="episode" id="bayesiangameswithnukes" data-episode="7MdBu1knlEbVT8FhfAq36m">
-                <div class="episode-player"><img src="./Images/Podcast/bayesiangameswithnukes.jpg" alt="" loading="lazy"><span>Bayesian Games... with nukes.</span></div>
-                <a class="episode-read" href="bayesiangameswithnukes.html" aria-label="Read Bayesian Games... with nukes.">read</a>
-            </div>
-            <div class="episode" id="metacrisis" data-episode="55X26pfA8ePwwzclUwAcTR">
-                <div class="episode-player"><img src="./Images/Podcast/metacrisis.jpg" alt="" loading="lazy"><span>What is the Meta-Crisis?</span></div>
-                <a class="episode-read" href="metacrisis.html" aria-label="Read What is the Meta-Crisis?">read</a>
-            </div>
-            <div class="episode" id="naturalalliance" data-episode="3Q23nvJaXxuJYVPOuOFqW6">
-                <div class="episode-player"><img src="./Images/Podcast/naturalalliance.jpg" alt="" loading="lazy"><span>The Natural Alliance of Everyone Else</span></div>
-                <a class="episode-read" href="naturalalliance.html" aria-label="Read The Natural Alliance of Everyone Else">read</a>
-            </div>
-            <div class="episode" id="thetetriseffect" data-episode="1r9aswW120N8GLllyKI1H0">
-                <div class="episode-player"><img src="./Images/Podcast/thetetriseffect.jpg" alt="" loading="lazy"><span>The Tetris Effect</span></div>
-                <a class="episode-read" href="thetetriseffect.html" aria-label="Read The Tetris Effect">read</a>
-            </div>
-            <div class="episode" id="sayless" data-episode="5cFHdPsdZziwn4QBfZmWqu">
-                <div class="episode-player"><img src="./Images/Podcast/sayless.jpg" alt="" loading="lazy"><span>Say Less—why the &quot;twitters&quot; are indecipherable</span></div>
-                <a class="episode-read" href="sayless.html" aria-label="Read Say Less—why the &quot;twitters&quot; are indecipherable">read</a>
-            </div>
-            <div class="episode" id="beliefs" data-episode="3TNT2cKZGDOQ86LfyWIywT">
-                <div class="episode-player"><img src="./Images/Podcast/beliefs.jpg" alt="" loading="lazy"><span>Contagious Beliefs</span></div>
-                <a class="episode-read" href="beliefs.html" aria-label="Read Contagious Beliefs">read</a>
-            </div>
-            <div class="episode" id="inertia" data-episode="11heEu1thOG2F37k60V26P">
-                <div class="episode-player"><img src="./Images/Podcast/inertia.jpg" alt="" loading="lazy"><span>Could Things be Very Different?</span></div>
-                <a class="episode-read" href="inertia.html" aria-label="Read Could Things be Very Different?">read</a>
-            </div>
-            <div class="episode" id="conscioussignificance" data-episode="5rcURxxfpGcpbuWiozkBie">
-                <div class="episode-player"><img src="./Images/Podcast/conscioussignificance.jpg" alt="" loading="lazy"><span>Conscious Significance</span></div>
-                <a class="episode-read" href="conscioussignificance.html" aria-label="Read Conscious Significance">read</a>
-            </div>
-            <div class="episode" id="paradigmshifts" data-episode="4VhJqUQV6pZgEAT0jrqgZ8">
-                <div class="episode-player"><img src="./Images/Podcast/paradigmshifts.jpg" alt="" loading="lazy"><span>Paradigm Shifts—change everything... except almost everything</span></div>
-                <a class="episode-read" href="paradigmshifts.html" aria-label="Read Paradigm Shifts—change everything... except almost everything">read</a>
-            </div>
-            <div class="episode" id="conscioussignificanceimplications" data-episode="0LuwOZMFyShjvQ34W4sNre">
-                <div class="episode-player"><img src="./Images/Podcast/conscioussignificanceimplications.jpg" alt="" loading="lazy"><span>The Implications of Conscious Significance</span></div>
-                <a class="episode-read" href="conscioussignificanceimplications.html" aria-label="Read The Implications of Conscious Significance">read</a>
-            </div>
-            <div class="episode" id="whatifimwrong" data-episode="5eaxeDfl6IelA21oPC2iYi">
-                <div class="episode-player"><img src="./Images/Podcast/whatifimwrong.jpg" alt="" loading="lazy"><span>What if I&#x27;m Wrong... about everything?</span></div>
-                <a class="episode-read" href="whatifimwrong.html" aria-label="Read What if I&#x27;m Wrong... about everything?">read</a>
-            </div>
-        </div>
-        <iframe class="post" title="The post"></iframe>
-    </div>
+         podcast.html                 opens the first episode
+         podcast.html#latest          opens the last one here
+         podcast.html#whoismoloch     opens that one -->
+    <nav class="episodes" aria-label="Episodes">
+        <a class="episode" id="aboutme" data-episode="2NGJrB0Nq8GF18827KRXN5" href="aboutme.html" title="Non-Zero-Sum James"><img src="./Images/Podcast/aboutme.jpg" alt="Non-Zero-Sum James" loading="lazy"></a>
+        <a class="episode" id="whatarenonzerosumgames" data-episode="58wQGyIUQ0VmDCq7qxiL1q" href="whatarenonzerosumgames.html" title="What are Non-Zero-Sum Games?"><img src="./Images/Podcast/whatarenonzerosumgames.jpg" alt="What are Non-Zero-Sum Games?" loading="lazy"></a>
+        <a class="episode" id="whoismoloch" data-episode="1fn1jRD2jd6TZ5sS6jQnbZ" href="whoismoloch.html" title="Who is Moloch?"><img src="./Images/Podcast/whoismoloch.jpg" alt="Who is Moloch?" loading="lazy"></a>
+        <a class="episode" id="manifestationsofmoloch" data-episode="0h4dnDJrNj4dlDFsIlZ5EG" href="manifestationsofmoloch.html" title="4 Ways Moloch is Ruining Your Life"><img src="./Images/Podcast/manifestationsofmoloch.jpg" alt="4 Ways Moloch is Ruining Your Life" loading="lazy"></a>
+        <a class="episode" id="molochtheactualstory" data-episode="4nvbEBj0imioxPW6KasZXe" href="molochtheactualstory.html" title="Moloch&#x27;s Demise ~ Solving the Original Problem"><img src="./Images/Podcast/molochtheactualstory.jpg" alt="Moloch&#x27;s Demise ~ Solving the Original Problem" loading="lazy"></a>
+        <a class="episode" id="unlockingsolutions" data-episode="4bO5CbfTlMNOKiOXyw4yFl" href="unlockingsolutions.html" title="Unlocking Solutions"><img src="./Images/Podcast/unlockingsolutions.jpg" alt="Unlocking Solutions" loading="lazy"></a>
+        <a class="episode" id="nonzeroherolivboeree" data-episode="1YYMCJSCsA23YLI3HQ0drt" href="nonzeroherolivboeree.html" title="Liv Boeree ~ Non-Zero Hero"><img src="./Images/Podcast/nonzeroherolivboeree.jpg" alt="Liv Boeree ~ Non-Zero Hero" loading="lazy"></a>
+        <a class="episode" id="gametheory" data-episode="5xodvTtqnAO4XsSdG3kYyf" href="gametheory.html" title="Why Game Theory?"><img src="./Images/Podcast/gametheory.jpg" alt="Why Game Theory?" loading="lazy"></a>
+        <a class="episode" id="nashequilibrium" data-episode="7eP9T3pIFEPfoeefM6Shxb" href="nashequilibrium.html" title="The Real Reason You Stop at a Red"><img src="./Images/Podcast/nashequilibrium.jpg" alt="The Real Reason You Stop at a Red" loading="lazy"></a>
+        <a class="episode" id="paretoefficiency" data-episode="55F1PtYSrh3FwESQn5LLvk" href="paretoefficiency.html" title="Costless Kindness"><img src="./Images/Podcast/paretoefficiency.jpg" alt="Costless Kindness" loading="lazy"></a>
+        <a class="episode" id="itssubjective" data-episode="161g1DLFwawVgde3kMLVkW" href="itssubjective.html" title="It&#x27;s Subjective"><img src="./Images/Podcast/itssubjective.jpg" alt="It&#x27;s Subjective" loading="lazy"></a>
+        <a class="episode" id="prisonersdilemma" data-episode="5K07w5nZYalUsnzvgPWO8V" href="prisonersdilemma.html" title="The Prisoner&#x27;s Dilemma ~ a Problematic Poster Child"><img src="./Images/Podcast/prisonersdilemma.jpg" alt="The Prisoner&#x27;s Dilemma ~ a Problematic Poster Child" loading="lazy"></a>
+        <a class="episode" id="dilemmasdilemma" data-episode="5pQWWnHPpK6zd2U4LS5kEP" href="dilemmasdilemma.html" title="The Dilemma&#x27;s Dilemma"><img src="./Images/Podcast/dilemmasdilemma.jpg" alt="The Dilemma&#x27;s Dilemma" loading="lazy"></a>
+        <a class="episode" id="staghunt" data-episode="2b1slPQefLH9WmBfRrjfcz" href="staghunt.html" title="The Stag Hunt"><img src="./Images/Podcast/staghunt.jpg" alt="The Stag Hunt" loading="lazy"></a>
+        <a class="episode" id="socialdilemmas" data-episode="2hDKgHCjJ7rSpq9yYb29nW" href="socialdilemmas.html" title="Social Dilemmas"><img src="./Images/Podcast/socialdilemmas.jpg" alt="Social Dilemmas" loading="lazy"></a>
+        <a class="episode" id="ultimatumgame" data-episode="4w7v4tt1nj4g1xOaNIw4hC" href="ultimatumgame.html" title="The Ultimatum Game"><img src="./Images/Podcast/ultimatumgame.jpg" alt="The Ultimatum Game" loading="lazy"></a>
+        <a class="episode" id="chicken" data-episode="2iU7JhXkaulo282JIFy9ve" href="chicken.html" title="Arusha Perpetual Chicken"><img src="./Images/Podcast/chicken.jpg" alt="Arusha Perpetual Chicken" loading="lazy"></a>
+        <a class="episode" id="battleofthesexes" data-episode="7EzT9f3ZnNY5e1PJJG5pii" href="battleofthesexes.html" title="Movie Night"><img src="./Images/Podcast/battleofthesexes.jpg" alt="Movie Night" loading="lazy"></a>
+        <a class="episode" id="diminishingreturns" data-episode="45aIJuDVgIk9bXvrHn392e" href="diminishingreturns.html" title="Diminishing Returns ~ On Happiness"><img src="./Images/Podcast/diminishingreturns.jpg" alt="Diminishing Returns ~ On Happiness" loading="lazy"></a>
+        <a class="episode" id="absolutevsrelative" data-episode="3yA1FqGiQ7iZvfmmVvFdaM" href="absolutevsrelative.html" title="Relative Gains ~ How not to Measure Success"><img src="./Images/Podcast/absolutevsrelative.jpg" alt="Relative Gains ~ How not to Measure Success" loading="lazy"></a>
+        <a class="episode" id="globalisation" data-episode="1F3Jwi5uI42WdzsPWaIcIu" href="globalisation.html" title="Evil Globalisation ~ and how it&#x27;s Eliminating Global Poverty"><img src="./Images/Podcast/globalisation.jpg" alt="Evil Globalisation ~ and how it&#x27;s Eliminating Global Poverty" loading="lazy"></a>
+        <a class="episode" id="capitalism" data-episode="4uehYBm3pd27HevDvb3WoU" href="capitalism.html" title="Capitalism ~ a Zero-Sum Game?"><img src="./Images/Podcast/capitalism.jpg" alt="Capitalism ~ a Zero-Sum Game?" loading="lazy"></a>
+        <a class="episode" id="kindnessequation" data-episode="6LsH5f4UTApevsGKpDr05d" href="kindnessequation.html" title="A Kindness Equation"><img src="./Images/Podcast/kindnessequation.jpg" alt="A Kindness Equation" loading="lazy"></a>
+        <a class="episode" id="positivedoublestandard" data-episode="26XYBdhbn0tMcP9tQkNZHA" href="positivedoublestandard.html" title="A Positive Double Standard"><img src="./Images/Podcast/positivedoublestandard.jpg" alt="A Positive Double Standard" loading="lazy"></a>
+        <a class="episode" id="morallicensing1" data-episode="5bloFn7YFihIJ2oIZrTnoa" href="morallicensing1.html" title="Moral Licensing ~ the makings of a very Negative-Sum Game"><img src="./Images/Podcast/morallicensing1.jpg" alt="Moral Licensing ~ the makings of a very Negative-Sum Game" loading="lazy"></a>
+        <a class="episode" id="morallicensing2" data-episode="0jXEkIFAhZa1wKv57KdTwV" href="morallicensing2.html" title="Negative Moral Licensing ~ the even eviler twin"><img src="./Images/Podcast/morallicensing2.jpg" alt="Negative Moral Licensing ~ the even eviler twin" loading="lazy"></a>
+        <a class="episode" id="betterrecycling" data-episode="0v2U1xuFJpPygCvqCCiAoB" href="betterrecycling.html" title="8 Bottles ~ a Simple Recycling Idea"><img src="./Images/Podcast/betterrecycling.jpg" alt="8 Bottles ~ a Simple Recycling Idea" loading="lazy"></a>
+        <a class="episode" id="betterrecycling2" data-episode="4geH2mPYfwKbI6Jd6yIsXz" href="betterrecycling2.html" title="Putting it on Plastic"><img src="./Images/Podcast/betterrecycling2.jpg" alt="Putting it on Plastic" loading="lazy"></a>
+        <a class="episode" id="betterrecycling3" data-episode="7syZjALUMRC3I55ONAucXV" href="betterrecycling3.html" title="Looking to the Future ~ a simple recycling idea: part 3"><img src="./Images/Podcast/betterrecycling3.jpg" alt="Looking to the Future ~ a simple recycling idea: part 3" loading="lazy"></a>
+        <a class="episode" id="wedontletpeopledie" data-episode="337nkJJgo1dtaCAXCO16AJ" href="wedontletpeopledie.html" title="We Don&#x27;t Just Let People Die ~ so what next?"><img src="./Images/Podcast/wedontletpeopledie.jpg" alt="We Don&#x27;t Just Let People Die ~ so what next?" loading="lazy"></a>
+        <a class="episode" id="goodhartslaw" data-episode="2skRsIRA2Zf7QBhxszlTfy" href="goodhartslaw.html" title="Goodhart&#x27;s Law ~ the problem with singular goals"><img src="./Images/Podcast/goodhartslaw.jpg" alt="Goodhart&#x27;s Law ~ the problem with singular goals" loading="lazy"></a>
+        <a class="episode" id="saidi" data-episode="6Ah2NFQJ4Mo6lMvOhza2Fm" href="saidi.html" title="Saidi, My Friend"><img src="./Images/Podcast/saidi.jpg" alt="Saidi, My Friend" loading="lazy"></a>
+        <a class="episode" id="effortocracy" data-episode="7zYsYYGXjkoZ4JkVgx0uCo" href="effortocracy.html" title="Effortocracy ~ I&#x27;ve had meritocracy all wrong"><img src="./Images/Podcast/effortocracy.jpg" alt="Effortocracy ~ I&#x27;ve had meritocracy all wrong" loading="lazy"></a>
+        <a class="episode" id="savinglives" data-episode="7lOMYMr1W5OWBtHocKKxxe" href="savinglives.html" title="Saving Lives Reduces Overpopulation"><img src="./Images/Podcast/savinglives.jpg" alt="Saving Lives Reduces Overpopulation" loading="lazy"></a>
+        <a class="episode" id="poverty" data-episode="5Y7n9qNeakby8p37g9KfnT" href="poverty.html" title="Why People in Poverty Make Poor Decisions"><img src="./Images/Podcast/poverty.jpg" alt="Why People in Poverty Make Poor Decisions" loading="lazy"></a>
+        <a class="episode" id="rightsliberties" data-episode="2L4pHh9N6HZxkYsHUpTKEm" href="rightsliberties.html" title="Rights &amp; Liberties—are opposites"><img src="./Images/Podcast/rightsliberties.jpg" alt="Rights &amp; Liberties—are opposites" loading="lazy"></a>
+        <a class="episode" id="painejustice" data-episode="1hG9kIOy4TYshMEruKK3XD" href="painejustice.html" title="Paine on Economic Justice"><img src="./Images/Podcast/painejustice.jpg" alt="Paine on Economic Justice" loading="lazy"></a>
+        <a class="episode" id="nomatterwhereyougetto" data-episode="6focIFYesUetVvBJDBmSC0" href="nomatterwhereyougetto.html" title="No Matter Where You Get To... There You Are"><img src="./Images/Podcast/nomatterwhereyougetto.jpg" alt="No Matter Where You Get To... There You Are" loading="lazy"></a>
+        <a class="episode" id="npc" data-episode="3yb5BiznUBCDLjwCYaZmdA" href="npc.html" title="The NPC → MC Spectrum"><img src="./Images/Podcast/npc.jpg" alt="The NPC → MC Spectrum" loading="lazy"></a>
+        <a class="episode" id="masculinity" data-episode="58o5XdZCCAYW8qOKSKkuXM" href="masculinity.html" title="Masculinity—a case for courage"><img src="./Images/Podcast/masculinity.jpg" alt="Masculinity—a case for courage" loading="lazy"></a>
+        <a class="episode" id="oneperson" data-episode="7AQm64y0EHONDUg1zAtwyP" href="oneperson.html" title="What Can One Person do?—Alexei Navalny"><img src="./Images/Podcast/oneperson.jpg" alt="What Can One Person do?—Alexei Navalny" loading="lazy"></a>
+        <a class="episode" id="whycooperate1" data-episode="39lei249kVSqbPpSSjLXSr" href="whycooperate1.html" title="Why Cooperate?—Andrew Tane Glen introduces the super-defector"><img src="./Images/Podcast/whycooperate1.jpg" alt="Why Cooperate?—Andrew Tane Glen introduces the super-defector" loading="lazy"></a>
+        <a class="episode" id="whycooperate2" data-episode="3xARp4lEFZ9rhpFGLcQcF7" href="whycooperate2.html" title="Why Cooperate?—Part 2"><img src="./Images/Podcast/whycooperate2.jpg" alt="Why Cooperate?—Part 2" loading="lazy"></a>
+        <a class="episode" id="whycooperate3" data-episode="04BAXvtYBGHntgcOQRm6vp" href="whycooperate3.html" title="The End of Morality"><img src="./Images/Podcast/whycooperate3.jpg" alt="The End of Morality" loading="lazy"></a>
+        <a class="episode" id="why" data-episode="6nK6vHC7gLE5UL3ViGitBb" href="why.html" title="Why?—Can we have both fairness &amp; progress?"><img src="./Images/Podcast/why.jpg" alt="Why?—Can we have both fairness &amp; progress?" loading="lazy"></a>
+        <a class="episode" id="alignment1" data-episode="1wfWU23uSyeRJzoMeTQ2U3" href="alignment1.html" title="The Alignment Problem No One is Talking About—What is Alignment?"><img src="./Images/Podcast/alignment1.jpg" alt="The Alignment Problem No One is Talking About—What is Alignment?" loading="lazy"></a>
+        <a class="episode" id="alignment2" data-episode="7EeoYS2xVaZbotRPkYzvpZ" href="alignment2.html" title="The Alignment Problem No One is Talking About—Humanity&#x27;s Alignment Problem"><img src="./Images/Podcast/alignment2.jpg" alt="The Alignment Problem No One is Talking About—Humanity&#x27;s Alignment Problem" loading="lazy"></a>
+        <a class="episode" id="alignment3" data-episode="78CbTPsExLjpSl6zfT1m2U" href="alignment3.html" title="The Alignment Problem No One is Talking About—Getting Aligned Through History"><img src="./Images/Podcast/alignment3.jpg" alt="The Alignment Problem No One is Talking About—Getting Aligned Through History" loading="lazy"></a>
+        <a class="episode" id="alignment4" data-episode="0wz2a1HUej8tE7ZkHJO4Wj" href="alignment4.html" title="The Alignment Problem No One is Talking About—The SCALE of the Issue"><img src="./Images/Podcast/alignment4.jpg" alt="The Alignment Problem No One is Talking About—The SCALE of the Issue" loading="lazy"></a>
+        <a class="episode" id="alignment5" data-episode="1grlpsYL7qxfI4g6uTlKjV" href="alignment5.html" title="The Alignment Problem No One is Talking About—Can AI Help?"><img src="./Images/Podcast/alignment5.jpg" alt="The Alignment Problem No One is Talking About—Can AI Help?" loading="lazy"></a>
+        <a class="episode" id="alignment6" data-episode="0pD5TQ7UaR1F1ROQK5pyn4" href="alignment6.html" title="The Alignment Problem No One is Talking About—Solutions"><img src="./Images/Podcast/alignment6.jpg" alt="The Alignment Problem No One is Talking About—Solutions" loading="lazy"></a>
+        <a class="episode" id="polymaths1" data-episode="2b6K5n6aqerP0STwTWh5uw" href="polymaths1.html" title="An Argument for Analogies—Polymaths 1/3"><img src="./Images/Podcast/polymaths1.jpg" alt="An Argument for Analogies—Polymaths 1/3" loading="lazy"></a>
+        <a class="episode" id="polymaths2" data-episode="24DI8Nlj24qM2gXLYERLjS" href="polymaths2.html" title="The Whole Kitten Cavoodle—Polymaths 2/3"><img src="./Images/Podcast/polymaths2.jpg" alt="The Whole Kitten Cavoodle—Polymaths 2/3" loading="lazy"></a>
+        <a class="episode" id="polymaths3" data-episode="63u7yIYJ8r391W5pp14xaQ" href="polymaths3.html" title="What About Us—Polymaths 3/3"><img src="./Images/Podcast/polymaths3.jpg" alt="What About Us—Polymaths 3/3" loading="lazy"></a>
+        <a class="episode" id="crappydrawings" data-episode="1GA8ZS5I0vrGHU2G0ml1V2" href="crappydrawings.html" title="Why I&#x27;m Keeping My Crappy Drawings"><img src="./Images/Podcast/crappydrawings.jpg" alt="Why I&#x27;m Keeping My Crappy Drawings" loading="lazy"></a>
+        <a class="episode" id="creativeprinciples" data-episode="7FupI7CKTv1d0fb54xDTbm" href="creativeprinciples.html" title="5 Creative Principles"><img src="./Images/Podcast/creativeprinciples.jpg" alt="5 Creative Principles" loading="lazy"></a>
+        <a class="episode" id="collaborativecorner" data-episode="39uNO6Nt5mH9xpODtQ3ar0" href="collaborativecorner.html" title="Collaborative Corner"><img src="./Images/Podcast/collaborativecorner.jpg" alt="Collaborative Corner" loading="lazy"></a>
+        <a class="episode" id="takingcredit" data-episode="4fCNYjzb6wy7DLIJF2XljJ" href="takingcredit.html" title="Taking Credit"><img src="./Images/Podcast/takingcredit.jpg" alt="Taking Credit" loading="lazy"></a>
+        <a class="episode" id="cosmiclottery" data-episode="1klkw0G9w3VTvEwUlskVdo" href="cosmiclottery.html" title="The Cosmic Lottery—a prelude to emergence."><img src="./Images/Podcast/cosmiclottery.jpg" alt="The Cosmic Lottery—a prelude to emergence." loading="lazy"></a>
+        <a class="episode" id="conwaysgame" data-episode="0hifdNkZSMk0hQ7tLZm5h5" href="conwaysgame.html" title="Conway&#x27;s Game—Emergence 2/8"><img src="./Images/Podcast/conwaysgame.jpg" alt="Conway&#x27;s Game—Emergence 2/8" loading="lazy"></a>
+        <a class="episode" id="emergencevsentropy" data-episode="05Kd25uVYa1vWXabbhMMwG" href="emergencevsentropy.html" title="Emergence vs Entropy—a Universal Paradox"><img src="./Images/Podcast/emergencevsentropy.jpg" alt="Emergence vs Entropy—a Universal Paradox" loading="lazy"></a>
+        <a class="episode" id="graviton" data-episode="3oEwEdXyW2yM68nEZmkhKH" href="graviton.html" title="Emergent Gravity"><img src="./Images/Podcast/graviton.jpg" alt="Emergent Gravity" loading="lazy"></a>
+        <a class="episode" id="substrates" data-episode="3GnZFe4Yhy9MD2VPDlwcA3" href="substrates.html" title="On the Shoulders of Substrates"><img src="./Images/Podcast/substrates.jpg" alt="On the Shoulders of Substrates" loading="lazy"></a>
+        <a class="episode" id="replicators" data-episode="0268qxnUWE8qTkWmEcum5n" href="replicators.html" title="Replicators—The Pandoran Children of Emergence"><img src="./Images/Podcast/replicators.jpg" alt="Replicators—The Pandoran Children of Emergence" loading="lazy"></a>
+        <a class="episode" id="emergenceisbeautiful" data-episode="4xl0UP4vNQyn9KdIUK02CM" href="emergenceisbeautiful.html" title="Emergence is Beautiful"><img src="./Images/Podcast/emergenceisbeautiful.jpg" alt="Emergence is Beautiful" loading="lazy"></a>
+        <a class="episode" id="emergencespirals" data-episode="3f6FncKCRDFG0O5BiZYMRc" href="emergencespirals.html" title="Emergence Spirals"><img src="./Images/Podcast/emergencespirals.jpg" alt="Emergence Spirals" loading="lazy"></a>
+        <a class="episode" id="leadership" data-episode="4konm9ba1vSgZmuXywwFGM" href="leadership.html" title="Coach Krohn on Leadership"><img src="./Images/Podcast/leadership.jpg" alt="Coach Krohn on Leadership" loading="lazy"></a>
+        <a class="episode" id="vincentknight" data-episode="7B1jDFrjm9SqfWDT6gXGcy" href="vincentknight.html" title="Interview: Vincent Knight—Game Theorist"><img src="./Images/Podcast/vincentknight.jpg" alt="Interview: Vincent Knight—Game Theorist" loading="lazy"></a>
+        <a class="episode" id="parableofapolyp" data-episode="5pDflDZZtXSnNAhg3HVt0x" href="parableofapolyp.html" title="Parable of a Polyp"><img src="./Images/Podcast/parableofapolyp.jpg" alt="Parable of a Polyp" loading="lazy"></a>
+        <a class="episode" id="furryfriends" data-episode="2Ef9QcgefHbhP8m5U9ILwt" href="furryfriends.html" title="Furry Friends"><img src="./Images/Podcast/furryfriends.jpg" alt="Furry Friends" loading="lazy"></a>
+        <a class="episode" id="crabbucket" data-episode="4ZgbhSG67yfzTvWmtQhYB6" href="crabbucket.html" title="Are You a Crab in a Bucket?"><img src="./Images/Podcast/crabbucket.jpg" alt="Are You a Crab in a Bucket?" loading="lazy"></a>
+        <a class="episode" id="dividual" data-episode="4uhvMcH8mefDofkWEPZ7u1" href="dividual.html" title="The Dividual—are we falling apart?"><img src="./Images/Podcast/dividual.jpg" alt="The Dividual—are we falling apart?" loading="lazy"></a>
+        <a class="episode" id="podcast-livboeree" data-episode="4uRAYp0TSXRL80LIwViloU" href="podcast-livboeree.html" title="Win-Winning with Liv Boeree"><img src="./Images/Podcast/podcast-livboeree.jpg" alt="Win-Winning with Liv Boeree" loading="lazy"></a>
+        <a class="episode" id="amicableape" data-episode="7LMReCLAjRipQktk7f4DkK" href="amicableape.html" title="An Amicable Ape—Revisiting Alignment"><img src="./Images/Podcast/amicableape.jpg" alt="An Amicable Ape—Revisiting Alignment" loading="lazy"></a>
+        <a class="episode" id="alignmentgenerators" data-episode="4rFEjuzyoNTIA8aBi0AafB" href="alignmentgenerators.html" title="Humans are Alignment Generators"><img src="./Images/Podcast/alignmentgenerators.jpg" alt="Humans are Alignment Generators" loading="lazy"></a>
+        <a class="episode" id="darksideofcooperation" data-episode="1kb27ATNaJQeIlOG8yEnjR" href="darksideofcooperation.html" title="The Dark Side of Cooperation"><img src="./Images/Podcast/darksideofcooperation.jpg" alt="The Dark Side of Cooperation" loading="lazy"></a>
+        <a class="episode" id="dividualstrikesback" data-episode="6nYJaXVlXFVBYvhppHYZoV" href="dividualstrikesback.html" title="The Dividual Strikes Back—Why Nothing and Everything is Your Fault"><img src="./Images/Podcast/dividualstrikesback.jpg" alt="The Dividual Strikes Back—Why Nothing and Everything is Your Fault" loading="lazy"></a>
+        <a class="episode" id="bayesiangameswithnukes" data-episode="7MdBu1knlEbVT8FhfAq36m" href="bayesiangameswithnukes.html" title="Bayesian Games... with nukes."><img src="./Images/Podcast/bayesiangameswithnukes.jpg" alt="Bayesian Games... with nukes." loading="lazy"></a>
+        <a class="episode" id="metacrisis" data-episode="55X26pfA8ePwwzclUwAcTR" href="metacrisis.html" title="What is the Meta-Crisis?"><img src="./Images/Podcast/metacrisis.jpg" alt="What is the Meta-Crisis?" loading="lazy"></a>
+        <a class="episode" id="naturalalliance" data-episode="3Q23nvJaXxuJYVPOuOFqW6" href="naturalalliance.html" title="The Natural Alliance of Everyone Else"><img src="./Images/Podcast/naturalalliance.jpg" alt="The Natural Alliance of Everyone Else" loading="lazy"></a>
+        <a class="episode" id="thetetriseffect" data-episode="1r9aswW120N8GLllyKI1H0" href="thetetriseffect.html" title="The Tetris Effect"><img src="./Images/Podcast/thetetriseffect.jpg" alt="The Tetris Effect" loading="lazy"></a>
+        <a class="episode" id="sayless" data-episode="5cFHdPsdZziwn4QBfZmWqu" href="sayless.html" title="Say Less—why the &quot;twitters&quot; are indecipherable"><img src="./Images/Podcast/sayless.jpg" alt="Say Less—why the &quot;twitters&quot; are indecipherable" loading="lazy"></a>
+        <a class="episode" id="beliefs" data-episode="3TNT2cKZGDOQ86LfyWIywT" href="beliefs.html" title="Contagious Beliefs"><img src="./Images/Podcast/beliefs.jpg" alt="Contagious Beliefs" loading="lazy"></a>
+        <a class="episode" id="inertia" data-episode="11heEu1thOG2F37k60V26P" href="inertia.html" title="Could Things be Very Different?"><img src="./Images/Podcast/inertia.jpg" alt="Could Things be Very Different?" loading="lazy"></a>
+        <a class="episode" id="conscioussignificance" data-episode="5rcURxxfpGcpbuWiozkBie" href="conscioussignificance.html" title="Conscious Significance"><img src="./Images/Podcast/conscioussignificance.jpg" alt="Conscious Significance" loading="lazy"></a>
+        <a class="episode" id="paradigmshifts" data-episode="4VhJqUQV6pZgEAT0jrqgZ8" href="paradigmshifts.html" title="Paradigm Shifts—change everything... except almost everything"><img src="./Images/Podcast/paradigmshifts.jpg" alt="Paradigm Shifts—change everything... except almost everything" loading="lazy"></a>
+        <a class="episode" id="conscioussignificanceimplications" data-episode="0LuwOZMFyShjvQ34W4sNre" href="conscioussignificanceimplications.html" title="The Implications of Conscious Significance"><img src="./Images/Podcast/conscioussignificanceimplications.jpg" alt="The Implications of Conscious Significance" loading="lazy"></a>
+        <a class="episode" id="whatifimwrong" data-episode="5eaxeDfl6IelA21oPC2iYi" href="whatifimwrong.html" title="What if I&#x27;m Wrong... about everything?"><img src="./Images/Podcast/whatifimwrong.jpg" alt="What if I&#x27;m Wrong... about everything?" loading="lazy"></a>
+    </nav>
 
     <script>
     (function () {
         const SPOTIFY = 'https://open.spotify.com';
-        const podcast = document.querySelector('.podcast');
         const list = document.querySelector('.episodes');
         const post = document.querySelector('.post');
-        const episodes = [...document.querySelectorAll('.episode')].map(el => ({
-            el,
-            id: el.dataset.episode,
-            box: el.querySelector('.episode-player'),
-            link: el.querySelector('.episode-read'),
-            frame: null,      // the Spotify player, while it is loaded
-            ready: false,     // ... and once it takes commands
+        const player = document.querySelector('.player');
+        const episodes = [...document.querySelectorAll('.episode')].map(tile => ({
+            tile,
+            id: tile.dataset.episode,
+            page: tile.getAttribute('href'),
+            frame: null,      // its Spotify player, while loaded
+            ready: false,     // ... and once that takes commands
             paused: true,
             started: false
         }));
-        let current = null;   // the episode whose post is open
+        let current = null;                // the episode on show
         let playing = null;
         let wanted = null, wantedAt = 0;   // picked to take over the audio, not started yet
 
-        /* ---------- players load near the screen, and unload far from it ---------- */
+        /* ---------- players: this episode, its neighbours, and any you have started ---------- */
         function load(ep) {
-            if (ep.frame) return;
+            if (!ep || ep.frame) return;
             const f = document.createElement('iframe');
-            f.className = 'spotify-embed';
-            f.title = ep.box.textContent.trim();
+            f.title = ep.tile.title;
             f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
             f.src = SPOTIFY + '/embed/episode/' + ep.id + '?utm_source=generator';
-            ep.box.append(f);
+            player.append(f);
             ep.frame = f;
         }
         function tidy() {
-            const reading = document.body.classList.contains('reading');
-            for (const ep of episodes) {
-                const r = ep.el.getBoundingClientRect();
-                const away = Math.max(-r.bottom, r.top - innerHeight, -r.right, r.left - innerWidth);
-                if (away < 500) { if (!reading) load(ep); }     // squares only need their cover
-                else if (away > 2500 && ep.frame && !ep.started && ep !== current) {
+            const i = episodes.indexOf(current);
+            episodes.forEach((ep, n) => {
+                if (Math.abs(n - i) <= 1) load(ep);
+                else if (ep.frame && !ep.started && ep !== wanted) {
                     ep.frame.remove();
                     ep.frame = null;
                     ep.ready = false;
                 }
-            }
+            });
         }
-        let due = 0;
-        const later = () => { if (!due) due = setTimeout(() => { due = 0; tidy(); }, 120); };
-        document.addEventListener('scroll', later, { capture: true, passive: true });
-        addEventListener('resize', later);
 
         /* ---------- only one episode plays at a time ---------- */
         const tell = (ep, command) => { if (ep.frame) ep.frame.contentWindow.postMessage({ command }, SPOTIFY); };
@@ -670,92 +313,85 @@
                 wanted = null;
             } else if (ep.paused && playing === ep) playing = null;
             else if (!ep.paused && playing !== ep) tell(ep, 'pause');     // told to stop before it had started
-            episodes.forEach(x => x.el.classList.toggle('playing', x === playing));
+            episodes.forEach(x => x.tile.classList.toggle('playing', x === playing));
         });
 
-        /* ---------- reading ---------- */
-        /* The squares and player sit on whatever colour the post is, dark mode included. */
-        let colour = '';
-        function wear(doc) {
-            const c = doc.defaultView.getComputedStyle(doc.body).backgroundColor;
-            if (c === colour || c === 'rgba(0, 0, 0, 0)') return;
-            podcast.style.setProperty('--page', colour = c);
-        }
+        /* ---------- choosing an episode ---------- */
         function show(ep) {
-            if (current) current.el.classList.remove('current');
+            const first = !current;
             current = ep;
+            history.replaceState(null, '', '#' + ep.tile.id);     // so a reload or a shared link comes back here
             load(ep);
-            ep.el.classList.add('current');
-            const r = ep.el.getBoundingClientRect(), l = list.getBoundingClientRect();
-            list.scrollBy(r.left + r.width / 2 - l.left - l.width / 2, r.top + r.height / 2 - l.top - l.height / 2);
-            later();
+            episodes.forEach(x => {
+                x.tile.classList.toggle('current', x === ep);
+                if (x.frame) x.frame.classList.toggle('current', x === ep);
+            });
+            centre(first ? 'instant' : 'smooth');
+            tidy();
         }
-        function read(ep) {
-            if (!document.body.classList.contains('reading')) {
-                wear(document);
-                document.body.classList.add('reading');
-                history.scrollRestoration = 'manual';         // close() decides where the list lands
-                history.pushState({ reading: true }, '');     // so Back closes the post
-            }
-            show(ep);
+        function centre(behavior) {
+            const t = current.tile;
+            list.scrollTo({ left: t.offsetLeft - list.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior });
+        }
+        addEventListener('resize', () => centre('instant'));     // turning a phone, say
+        function open(ep) {
             switchTo(ep);         // if something is playing, the audio follows
+            show(ep);
             post.classList.remove('ready');
-            post.contentWindow.location.replace(ep.link.href);
+            post.contentWindow.location.replace(ep.tile.href);
         }
-        function close() {
-            if (!document.body.classList.contains('reading')) return;
-            document.body.classList.remove('reading');
-            post.contentWindow.location.replace('about:blank');
-            const ep = current;
-            ep.el.classList.remove('current');
-            current = null;
-            ep.el.scrollIntoView({ block: 'center' });
-            ep.link.focus({ preventScroll: true });
-            history.scrollRestoration = 'auto';
-            later();
-        }
-        episodes.forEach(ep => ep.link.addEventListener('click', e => {
+        const named = hash => hash === '#latest' ? episodes[episodes.length - 1]
+            : episodes.find(ep => '#' + ep.tile.id === hash) || episodes[0];
+
+        episodes.forEach(ep => ep.tile.addEventListener('click', e => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // still opens in a new tab
             e.preventDefault();
-            read(ep);
+            open(ep);
         }));
-        document.querySelector('.close-post').addEventListener('click', () => {
-            close();
-            history.replaceState(null, '');
-        });
-        if (history.state && history.state.reading) history.replaceState(null, '');   // reloaded while reading
-        addEventListener('popstate', () => { if (!(history.state && history.state.reading)) close(); });
-        addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+        addEventListener('hashchange', () => open(named(location.hash)));
 
-        /* The post is the ordinary page. In here it goes without its menu and its own copy of
-           the player, and following a link to another episode's post brings up that episode. */
+        /* An ordinary mouse wheel runs the episodes sideways. */
+        list.addEventListener('wheel', e => {
+            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+            e.preventDefault();
+            list.scrollLeft += e.deltaY * (e.deltaMode ? 40 : 1);
+        }, { passive: false });
+
+        /* ---------- the post ---------- */
+        /* The player and tiles sit on whatever colour the post is, dark mode included. */
+        let colour = '';
+        function wear(c) {
+            if (c === colour || c === 'rgba(0, 0, 0, 0)') return;
+            document.body.style.setProperty('--page', colour = c);
+        }
+        if (localStorage.getItem('darkMode') === 'enabled') wear('#2a243d');
+
+        /* It is the ordinary page, without its own copy of the player. Following a link to
+           another episode's post brings up that episode, and leaves the audio alone. */
         setInterval(() => {
             const doc = post.contentDocument;
-            if (!doc || !doc.head || doc.URL === 'about:blank') return;
-            if (!document.body.classList.contains('reading')) {
-                post.contentWindow.location.replace('about:blank');   // Back can bring a closed post along
-                return;
-            }
-            if (doc.body) wear(doc);
+            if (!doc || !doc.head || !doc.body || doc.URL === 'about:blank') return;
+            wear(doc.defaultView.getComputedStyle(doc.body).backgroundColor);
             if (doc.getElementById('in-podcast')) return;
             const page = doc.location.pathname.split('/').pop();
-            const ep = episodes.find(x => x.link.getAttribute('href') === page);
+            const ep = episodes.find(x => x.page === page);
             if (ep && ep !== current) show(ep);
             const style = doc.createElement('style');
             style.id = 'in-podcast';
-            style.textContent = '#menu' + (ep ? ', iframe[src*="' + ep.id + '"]' : '') +
-                ' { display: none !important; } html { overscroll-behavior: contain; }';
+            style.textContent = (ep ? 'iframe[src*="' + ep.id + '"] { display: none !important; } ' : '') +
+                'html { overscroll-behavior: contain; }';
             doc.head.append(style);
             doc.addEventListener('click', e => {
                 const a = e.target.closest && e.target.closest('a[href]');
                 if (!a) return;
                 if (a.host !== location.host) a.target = '_blank';
-                else if (a.pathname === location.pathname) { e.preventDefault(); close(); }
+                else if (a.pathname === location.pathname) { e.preventDefault(); open(named(a.hash)); }
+                else if (a.closest('#menu')) a.target = '_top';     // the menu leaves the podcast
             }, true);
             post.classList.add('ready');
         }, 100);
 
-        tidy();
+        open(named(location.hash));
     })();
     </script>
 </body>
