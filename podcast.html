@@ -91,6 +91,7 @@
         .post.ready { opacity: 1; }
 
         .episodes {
+            --tile: 80px;
             flex: 0 0 auto;
             display: flex;
             gap: 10px;
@@ -102,40 +103,41 @@
         }
         .episode {
             position: relative;
-            flex: 0 0 80px;
-            height: 80px;
-            border-radius: 12px;
+            flex: 0 0 var(--tile);
+            height: var(--tile);
+            border-radius: calc(var(--tile) * 0.15);
             box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
         }
         .episode img {
             display: block;
-            width: 80px;
-            height: 80px;
+            width: var(--tile);
+            height: var(--tile);
             max-width: none;
-            clip-path: inset(0 round 12px);
+            clip-path: inset(0 round calc(var(--tile) * 0.15));
+        }
+        @media (min-width: 768px) and (min-height: 501px) {     /* a computer */
+            .episodes { --tile: 120px; }
         }
         @media (max-height: 500px) {     /* a phone on its side */
             .player { margin: 6px auto; }
-            .episodes { padding-top: 6px; padding-bottom: 6px; }
-            .episode { flex-basis: 50px; height: 50px; }
-            .episode img { width: 50px; height: 50px; }
+            .episodes { --tile: 50px; padding-top: 6px; padding-bottom: 6px; }
         }
         .episode:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6); }
         .episode.current { box-shadow: 0 0 0 4px white; }
         .episode.playing:not(.current)::after {
             content: '\2026';     /* the More Sugar Extras soundwave */
             position: absolute;
-            right: 4px;
-            bottom: 4px;
-            width: 26px;
-            height: 26px;
+            right: 5%;
+            bottom: 5%;
+            width: calc(var(--tile) * 0.32);
+            height: calc(var(--tile) * 0.32);
             border-radius: 50%;
             background-color: white;
             color: black;
             font-family: 'MoreSugarExtras';
-            font-size: 18px;
+            font-size: calc(var(--tile) * 0.22);
             font-style: normal;
-            line-height: 26px;
+            line-height: calc(var(--tile) * 0.32);
             text-align: center;
         }
     </style>
