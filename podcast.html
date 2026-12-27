@@ -102,11 +102,18 @@
             scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
         }
         .episode {
+            --line: 2px;
             position: relative;
             flex: 0 0 var(--tile);
             height: var(--tile);
             border-radius: calc(var(--tile) * 0.15);
-            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
+        }
+        .episode::before {     /* the border: a solid shape behind the cover, so no page colour shows between them */
+            content: '';
+            position: absolute;
+            inset: calc(var(--line) * -1);
+            border-radius: calc(var(--tile) * 0.15 + var(--line));
+            background-color: rgba(0, 0, 0, 0.15);
         }
         .episode img {
             display: block;
@@ -116,14 +123,40 @@
             clip-path: inset(0 round calc(var(--tile) * 0.15));
         }
         @media (min-width: 768px) and (min-height: 501px) {     /* a computer */
-            .episodes { --tile: 120px; }
+            .episodes { --tile: 160px; }
         }
         @media (max-height: 500px) {     /* a phone on its side */
             .player { margin: 6px auto; }
             .episodes { --tile: 50px; padding-top: 6px; padding-bottom: 6px; }
         }
-        .episode:hover { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6); }
-        .episode.current { box-shadow: 0 0 0 4px white; }
+        .episode:hover { --line: 3px; }
+        .episode:hover::before { background-color: rgba(255, 255, 255, 0.6); }
+        .episode.current { --line: 4px; }
+        .episode.current::before { background-color: white; }
+        .episode:focus-visible {     /* for keyboards, on the same curve as the border */
+            outline: 3px solid #005fcc;
+            outline-offset: calc(var(--line) - 1px);
+        }
+        .number {     /* the episode number, for a mouse or a keyboard */
+            position: absolute;
+            left: 5%;
+            bottom: 5%;
+            width: calc(var(--tile) * 0.26);
+            height: calc(var(--tile) * 0.26);
+            border-radius: 50%;
+            background-color: white;
+            color: black;
+            font-size: calc(var(--tile) * 0.14);
+            font-style: normal;
+            line-height: calc(var(--tile) * 0.26);
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        @media (hover: hover) {
+            .episode:hover .number { opacity: 1; }
+        }
+        .episode:focus-visible .number { opacity: 1; }
         .episode.playing:not(.current)::after {
             content: '\2026';     /* the More Sugar Extras soundwave */
             position: absolute;
@@ -260,6 +293,13 @@
             paused: true,
             started: false
         }));
+        /* Its number on Spotify, where there is no episode 46. */
+        episodes.forEach((ep, i) => {
+            const number = document.createElement('span');
+            number.className = 'number';
+            number.textContent = i < 45 ? i + 1 : i + 2;
+            ep.tile.append(number);
+        });
         let current = null;                // the episode on show
         let playing = null;
         let wanted = null, wantedAt = 0;   // picked to take over the audio, not started yet
@@ -362,6 +402,11 @@
             list.scrollTo({ left: t.offsetLeft - list.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior });
         }
         addEventListener('resize', () => { fit(); centre('instant'); });     // turning a phone, say
+        /* Opening the page at an episode makes the browser select its tile and ring it, as if by keyboard. */
+        const unring = () => setTimeout(() => {
+            if (document.activeElement === current.tile) current.tile.blur();
+        });
+        addEventListener('load', unring);
         function open(ep) {
             show(ep);
             post.classList.remove('ready');
@@ -380,6 +425,7 @@
             const ep = named(location.hash);
             if (playing || wanted) play(ep);              // the audio follows if something is playing
             open(ep);
+            unring();
         });
 
         /* An ordinary mouse wheel runs the episodes sideways. */
