@@ -62,9 +62,12 @@
            --menu is how much of that menu bar is showing below it (see joinMenu). The colour is
            drawn that much too tall and cut off at the join, so the two share one set of rounded
            corners, and the player keeps them once the menu has scrolled away.
-           The post runs up behind it to the top of the window, so it shows around the corners. */
+           The post runs up behind it to the top of the window, so it shows around the corners.
+           The box is --edge wider than its colour on each side: zoomed out, Safari can leave the last
+           pixel of a box unpainted when the colour changes, and there it doesn't show. */
         .player {
             --menu: 0px;
+            --edge: 10px;
             position: relative;
             z-index: 1;
             flex: 0 0 auto;
@@ -72,10 +75,10 @@
             gap: 10px;
             align-items: center;
             box-sizing: border-box;
-            width: calc(100% - 40px);
-            max-width: 800px;
+            width: calc(100% - 20px);
+            max-width: 820px;
             margin: 0 auto;
-            padding: 12px 24px 14px 20px;
+            padding: 12px calc(var(--edge) + 24px) 14px calc(var(--edge) + 20px);
             overflow: hidden;
             color: white;
             font-size: 18px;
@@ -86,7 +89,7 @@
             content: '';
             position: absolute;
             z-index: -1;
-            inset: 0 0 calc(var(--menu) * -1);
+            inset: 0 var(--edge) calc(var(--menu) * -1);
             border-radius: 0 0 50px 50px;
             background: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.15)) var(--page);     /* as .menuColumn in style.css, but solid */
             transition: background-color var(--fade) ease;
@@ -186,7 +189,7 @@
                 display: grid;
                 grid-template-columns: auto auto auto 1fr auto auto;
                 gap: 4px;
-                padding: 10px 16px 12px;
+                padding: 10px calc(var(--edge) + 16px) 12px;
             }
             .cover { display: none; }
             .time { min-width: 36px; font-size: 14px; }
@@ -246,7 +249,7 @@
             .episodes { --tile: clamp(96px, 15vh, 240px); }     /* a share of the window's height, so it suits any screen */
         }
         @media (max-height: 500px) {     /* a phone on its side */
-            .player { display: flex; padding: 4px 24px; }
+            .player { display: flex; padding: 4px calc(var(--edge) + 24px); }
             .cover { display: none; }
             .episodes { --tile: 50px; padding-top: 6px; padding-bottom: 6px; }
         }
@@ -646,8 +649,8 @@
             const menu = doc && doc.querySelector('.menuColumn');
             const box = menu && menu.getBoundingClientRect();
             if (box && box.width) {
-                player.style.width = box.width + 'px';
-                player.style.marginLeft = box.left + 'px';
+                player.style.width = 'calc(' + box.width + 'px + 2 * var(--edge))';
+                player.style.marginLeft = 'calc(' + box.left + 'px - var(--edge))';
             }
             player.style.setProperty('--menu', (box ? Math.max(0, box.bottom - height) : 0) + 'px');
         }
