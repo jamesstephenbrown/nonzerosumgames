@@ -57,27 +57,133 @@
             clip-path: inset(50%);
         }
 
-        .player {
-            position: relative;
-            flex: 0 0 calc(80px * var(--fit, 1));
+        .player {     /* a darker shade of whatever colour the page is, so white shows up on all of them */
+            flex: 0 0 auto;
+            display: grid;
+            grid-template: "cover title options" auto "cover controls controls" auto / auto minmax(0, 1fr) auto;
+            gap: 4px 14px;
+            align-items: center;
             box-sizing: border-box;
             width: calc(100% - 24px);
             max-width: 800px;
             margin: 12px auto;
-        }
-        .player iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: calc(100% / var(--fit, 1));     /* on a narrow phone it is laid out wider, then shrunk */
-            height: 80px;
-            transform: scale(var(--fit, 1));
-            transform-origin: 0 0;
-            border: 0;
+            padding: 10px 14px 10px 10px;
             border-radius: 12px;
-            visibility: hidden;     /* a hidden player still plays */
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 18px;
+            text-align: left;
         }
-        .player iframe.current { visibility: visible; }
+        .player button {
+            flex: none;
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            line-height: 1;
+        }
+        .player :is(button, select, input, a):focus-visible { outline: 3px solid white; outline-offset: 3px; }
+        .cover {
+            grid-area: cover;
+            display: block;
+            width: 76px;
+            height: 76px;
+            border-radius: 11px;
+        }
+        .title {
+            grid-area: title;
+            overflow: hidden;
+            font-weight: bold;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .options {
+            grid-area: options;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .speed {
+            box-sizing: border-box;
+            width: 64px;
+            height: 30px;
+            margin: 0;
+            padding: 0;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            appearance: none;
+            -webkit-appearance: none;
+            background: none;
+            color: white;
+            font: bold 16px 'MoreSugar', sans-serif;     /* any smaller and an iPhone zooms in on it */
+            text-align: center;
+            text-align-last: center;
+            cursor: pointer;
+        }
+        .speed:hover { border-color: white; }
+        .speed option { background-color: white; color: black; }
+        .spotify { display: block; width: 26px; height: 26px; }
+        .spotify svg { display: block; width: 100%; height: 100%; fill: white; }
+        .controls {
+            grid-area: controls;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .player .play {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background-color: white;
+        }
+        .play svg {
+            display: block;
+            width: 24px;
+            height: 24px;
+            margin: auto;
+            fill: black;
+            stroke: black;
+            stroke-width: 2.5;
+            stroke-linejoin: round;
+        }
+        .play .pause, .playing .play .start { display: none; }
+        .playing .play .pause { display: block; }
+        .waiting .play { animation: waiting 0.8s ease-in-out infinite alternate; }
+        @keyframes waiting { to { opacity: 0.4; } }
+        .player .skip { width: 38px; font: bold 14px 'MoreSugar', sans-serif; }
+        .skip::before {     /* the More Sugar Extras looped arrows */
+            content: attr(data-arrow);
+            display: block;
+            height: 22px;
+            font: 28px/22px 'MoreSugarExtras';
+        }
+        .time { flex: none; min-width: 40px; font-size: 16px; text-align: center; }
+        .seek {
+            --done: 0;     /* from 0 to 1; the bar fills to the middle of the 16px knob */
+            --fill: calc(8px + (100% - 16px) * var(--done));
+            flex: 1;
+            min-width: 0;
+            height: 24px;
+            margin: 0;
+            appearance: none;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, white var(--fill), rgba(255, 255, 255, 0.35) var(--fill)) center / 100% 6px no-repeat;
+            cursor: pointer;
+        }
+        .seek::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background-color: white;
+        }
+        .seek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background-color: white; }
+        @media (max-width: 600px) {     /* a phone */
+            .player { padding: 10px 12px; column-gap: 10px; }
+            .cover { display: none; }
+            .title { grid-column: 1 / 3; }
+            .controls { grid-column: 1 / 4; gap: 6px; }
+        }
 
         .post {
             flex: 1;
@@ -126,7 +232,13 @@
             .episodes { --tile: 160px; }
         }
         @media (max-height: 500px) {     /* a phone on its side */
-            .player { margin: 6px auto; }
+            .player {
+                grid-template: "title controls options" auto / minmax(0, 1fr) minmax(0, 2fr) auto;
+                margin: 6px auto;
+                padding: 4px 12px;
+            }
+            .cover { display: none; }
+            .player .title, .player .controls { grid-column: auto; }
             .episodes { --tile: 50px; padding-top: 6px; padding-bottom: 6px; }
         }
         .episode:hover { --line: 3px; }
@@ -178,11 +290,34 @@
 <body>
     <h1>THE PODCAST</h1>
 
-    <div class="player"></div>
+    <section class="player" aria-label="Player">
+        <img class="cover" alt="">
+        <div class="title"></div>
+        <div class="options">
+            <select class="speed" aria-label="Playback speed" title="Playback speed">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
+                <option value="2">2x</option>
+            </select>
+            <a class="spotify no-outlink" target="_blank" rel="noopener" aria-label="Open in Spotify" title="Open in Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
+        </div>
+        <div class="controls">
+            <button class="skip" type="button" data-by="-15" data-arrow="=" aria-label="Back 15 seconds">15</button>
+            <button class="play" type="button" aria-label="Play"><svg class="start" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5z"/></svg><svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h3v14H6zM15 5h3v14h-3z"/></svg></button>
+            <button class="skip" type="button" data-by="15" data-arrow="&laquo;" aria-label="Forward 15 seconds">15</button>
+            <span class="time now">0:00</span>
+            <input class="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Position">
+            <span class="time length"></span>
+        </div>
+    </section>
     <iframe class="post" title="The post"></iframe>
 
     <!-- One tile per episode, in podcast order. Add each new episode at the end:
-         id is the post's name, data-episode is the Spotify id, and the picture is its cover.
+         id is the post's name, data-episode is the Spotify id, title is its title on Spotify
+         (the player finds the audio by it), and the picture is its cover.
 
          podcast.html                 opens the first episode
          podcast.html#latest          opens the last one here
@@ -280,18 +415,17 @@
 
     <script>
     (function () {
-        const SPOTIFY = 'https://open.spotify.com';
+        const FEED = 'https://anchor.fm/s/10423efc4/podcast/rss';
         const list = document.querySelector('.episodes');
         const post = document.querySelector('.post');
         const player = document.querySelector('.player');
+        const part = name => player.querySelector('.' + name);
         const episodes = [...document.querySelectorAll('.episode')].map(tile => ({
             tile,
             id: tile.dataset.episode,
             page: tile.getAttribute('href'),
-            frame: null,      // its Spotify player, while loaded
-            ready: false,     // ... and once that takes commands
-            paused: true,
-            started: false
+            at: 0,            // where you are up to, in seconds
+            length: 0         // ... out of this many
         }));
         /* Its number on Spotify, where there is no episode 46. */
         episodes.forEach((ep, i) => {
@@ -301,107 +435,149 @@
             ep.tile.append(number);
         });
         let current = null;                // the episode on show
-        let playing = null;
-        let wanted = null, wantedAt = 0;   // picked to take over the audio, not started yet
+        let loaded = null;                 // the episode in the audio player, which may be another one
+        let wanted = null;                 // picked to play, still waiting for the feed
 
-        /* ---------- players ---------- */
-        /* Spotify's phone player pushes its play button off the edge below this width. */
-        const NEEDS = 380;
-        const fit = () => player.style.setProperty('--fit', Math.min(1, player.clientWidth / NEEDS));
-        fit();
-
-        function load(ep) {
-            if (!ep || ep.frame) return;
-            const f = document.createElement('iframe');
-            f.title = ep.tile.title;
-            f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-            f.src = SPOTIFY + '/embed/episode/' + ep.id + '?utm_source=generator' + (ep.at ? '&t=' + ep.at : '');
-            f.classList.toggle('current', ep === current);
-            player.append(f);
-            ep.frame = f;
-        }
-        function unload(ep) {
-            ep.frame.remove();
-            ep.frame = null;
-            ep.ready = ep.started = false;     // ep.at brings it back to the same place
-            ep.paused = true;
-        }
-        /* Safari only lets a tap start the audio if the player is already there, so the tiles
-           on screen have theirs loaded before you tap them. The last few you played are kept. */
-        function tidy() {
-            const box = list.getBoundingClientRect(), i = episodes.indexOf(current);
-            let near = episodes.filter(ep => {
-                const t = ep.tile.getBoundingClientRect();
-                return t.right > box.left && t.left < box.right;
+        /* ---------- the audio ---------- */
+        /* The files come from the podcast feed, matched by title, so a new or re-uploaded episode is
+           picked up by itself. An episode whose title has changed is found by its place in the feed. */
+        const letters = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+        let feed = null;
+        const getFeed = () => feed = feed || fetch(FEED).then(r => r.text()).then(xml => {
+            const items = [...new DOMParser().parseFromString(xml, 'text/xml').querySelectorAll('item')].reverse();
+            const name = item => letters(item.querySelector('title').textContent);
+            const names = episodes.map(ep => letters(ep.tile.title));
+            episodes.forEach((ep, i) => {
+                const item = items.find(x => name(x) === names[i]) || (items[i] && !names.includes(name(items[i])) && items[i]);
+                if (!item) return;
+                ep.src = item.querySelector('enclosure').getAttribute('url');
+                ep.length = item.querySelector('duration').textContent.split(':').reduce((sum, n) => sum * 60 + +n, 0);
             });
-            if (near.length > 8) near = episodes.filter((ep, n) => Math.abs(n - i) <= 3);     // a wide screen: hovering loads the rest
-            near.forEach(load);
-            const recent = episodes.filter(ep => ep.started).sort((x, y) => y.startedAt - x.startedAt).slice(0, 4);
-            episodes.forEach(ep => {
-                if (ep.frame && ![current, playing, wanted, ...near, ...recent].includes(ep)) unload(ep);
-            });
-        }
-        let settle;
-        list.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(tidy, 200); });
-        list.addEventListener('pointerover', e => {
-            const t = e.target.closest('.episode');
-            if (t) load(episodes.find(ep => ep.tile === t));
-        });
+            if (!episodes[0].src) throw new Error('No episodes in the feed');
+            draw();
+        }).catch(() => { feed = null; });                 // tries again when you next press play
+        getFeed();
 
-        /* ---------- only one episode plays at a time ---------- */
-        const tell = (ep, command) => { if (ep.frame) ep.frame.contentWindow.postMessage({ command }, SPOTIFY); };
-        const start = ep => tell(ep, ep.started ? 'resume' : 'play');
+        const audio = new Audio();
+        audio.preload = 'none';                           // nothing is downloaded, or counted, until you play it
+        const going = ep => loaded === ep && !audio.paused;
+        let stuck = false;                                // playing, but waiting for more to download
+
         function play(ep) {
-            if (playing === ep && !wanted) return;
-            if (playing && playing !== ep) tell(playing, 'pause');
-            if (wanted && wanted !== ep) tell(wanted, 'pause');
-            wanted = ep;
-            wantedAt = Date.now();
-            load(ep);
-            if (ep.ready) start(ep);              // otherwise it starts as soon as it has loaded
-        }
-        addEventListener('message', e => {
-            if (e.origin !== SPOTIFY || !e.data) return;
-            const ep = episodes.find(x => x.frame && x.frame.contentWindow === e.source);
-            if (!ep) return;
-            if (e.data.type === 'ready') {
-                ep.ready = true;
-                if (wanted === ep) start(ep);
+            wanted = null;
+            if (going(ep)) return;
+            if (!ep.src) {
+                wanted = ep;
+                draw();
+                getFeed().then(() => {
+                    if (wanted !== ep) return;
+                    wanted = null;
+                    if (ep.src) play(ep); else fail(ep);
+                });
+                return;
             }
-            if (e.data.type !== 'playback_update' || !e.data.payload.playingURI) return;     // nothing is really playing without one
-            const was = ep.paused;
-            if (e.data.payload.position) ep.at = Math.floor(e.data.payload.position / 1000);
-            ep.paused = e.data.payload.isPaused;
-            if (was && !ep.paused) {
-                ep.started = true;
-                ep.startedAt = Date.now();
-                if (wanted && wanted !== ep && Date.now() - wantedAt < 4000) return tell(ep, 'pause');   // a late starter
-                if (playing && playing !== ep) tell(playing, 'pause');
-                playing = ep;
-                wanted = null;
-            } else if (ep.paused && playing === ep) playing = null;
-            else if (!ep.paused && playing !== ep) tell(ep, 'pause');     // told to stop before it had started
-            episodes.forEach(x => x.tile.classList.toggle('playing', x === playing));
+            if (loaded !== ep || audio.error) {
+                loaded = ep;
+                audio.src = ep.src;
+            }
+            ep.failed = false;
+            audio.play().catch(draw);
+            tellPhone();
+            draw();
+        }
+        function fail(ep) {
+            ep.failed = true;
+            draw();
+        }
+        function moveTo(ep, seconds) {
+            ep.at = Math.max(0, Math.min(seconds, ep.length));
+            if (loaded === ep && audio.readyState) audio.currentTime = ep.at;
+            draw();
+        }
+        audio.addEventListener('loadedmetadata', () => {
+            loaded.length = audio.duration;
+            if (loaded.at) audio.currentTime = loaded.at;         // back to where you were
         });
+        audio.addEventListener('timeupdate', () => {
+            if (audio.readyState && !audio.seeking) loaded.at = audio.currentTime;
+            draw();
+        });
+        audio.addEventListener('ended', () => moveTo(loaded, 0));
+        audio.addEventListener('error', () => fail(loaded));
+        ['play', 'playing', 'pause', 'waiting'].forEach(type => audio.addEventListener(type, () => {
+            stuck = type === 'waiting';
+            draw();
+        }));
+
+        /* ---------- the controls ---------- */
+        const speed = part('speed'), seek = part('seek');
+        const clock = s => {
+            const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, two = n => String(n).padStart(2, '0');
+            return (h ? h + ':' + two(m) : m) + ':' + two(Math.floor(s % 60));
+        };
+        function draw() {     // the player always belongs to the post on show
+            const ep = current;
+            episodes.forEach(x => x.tile.classList.toggle('playing', going(x)));
+            if (!ep) return;
+            const on = going(ep) || wanted === ep;
+            player.classList.toggle('playing', on);
+            player.classList.toggle('waiting', wanted === ep || (on && stuck));
+            part('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+            part('title').textContent = ep.failed ? "The audio isn't loading. Try again, or open it in Spotify." : ep.tile.title;
+            seek.max = Math.floor(ep.length) || 1;
+            seek.value = ep.at;
+            seek.style.setProperty('--done', ep.length ? ep.at / ep.length : 0);
+            seek.setAttribute('aria-valuetext', clock(ep.at) + ' of ' + clock(ep.length));
+            part('now').textContent = clock(ep.at);
+            part('length').textContent = ep.length ? clock(ep.length) : '';
+        }
+        part('play').addEventListener('click', () => {
+            if (going(current)) audio.pause();
+            else if (wanted === current) { wanted = null; draw(); }
+            else play(current);
+        });
+        const skip = by => ep => moveTo(ep, ep.at + by);
+        player.querySelectorAll('.skip').forEach(b => b.addEventListener('click', () => skip(+b.dataset.by)(current)));
+        seek.addEventListener('input', () => moveTo(current, +seek.value));
+
+        /* Your speed is remembered for next time. */
+        function setSpeed() {
+            audio.defaultPlaybackRate = audio.playbackRate = +speed.value;
+            localStorage.setItem('podcastSpeed', speed.value);
+        }
+        speed.value = localStorage.getItem('podcastSpeed') || '1';
+        if (!speed.value) speed.value = '1';
+        setSpeed();
+        speed.addEventListener('change', setSpeed);
+
+        /* What a phone shows on its lock screen. */
+        function tellPhone() {
+            if (!navigator.mediaSession) return;
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: loaded.tile.title,
+                artist: 'Non \u2022 Zero \u2022 Sum James',
+                artwork: [{ src: loaded.tile.querySelector('img').src, sizes: '320x320', type: 'image/jpeg' }]
+            });
+            navigator.mediaSession.setActionHandler('seekbackward', () => skip(-15)(loaded));
+            navigator.mediaSession.setActionHandler('seekforward', () => skip(15)(loaded));
+        }
 
         /* ---------- choosing an episode ---------- */
         function show(ep) {
             const first = !current;
             current = ep;
             history.replaceState(null, '', '#' + ep.tile.id);     // so a reload or a shared link comes back here
-            load(ep);
-            episodes.forEach(x => {
-                x.tile.classList.toggle('current', x === ep);
-                if (x.frame) x.frame.classList.toggle('current', x === ep);
-            });
+            episodes.forEach(x => x.tile.classList.toggle('current', x === ep));
+            part('cover').src = ep.tile.querySelector('img').src;
+            part('spotify').href = 'https://open.spotify.com/episode/' + ep.id;
+            draw();
             centre(first ? 'instant' : 'smooth');
-            tidy();
         }
         function centre(behavior) {
             const t = current.tile;
             list.scrollTo({ left: t.offsetLeft - list.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior });
         }
-        addEventListener('resize', () => { fit(); centre('instant'); });     // turning a phone, say
+        addEventListener('resize', () => centre('instant'));     // turning a phone, say
         /* Opening the page at an episode makes the browser select its tile and ring it, as if by keyboard. */
         const unring = () => setTimeout(() => {
             if (document.activeElement === current.tile) current.tile.blur();
@@ -423,7 +599,7 @@
         }));
         addEventListener('hashchange', () => {
             const ep = named(location.hash);
-            if (playing || wanted) play(ep);              // the audio follows if something is playing
+            if (!audio.paused || wanted) play(ep);        // the audio follows if something is playing
             open(ep);
             unring();
         });
