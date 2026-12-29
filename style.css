@@ -309,9 +309,8 @@ body {
   transition: 0.4s;
   cursor: pointer;
   border-radius: 24px;
-  /* OFF (Light Mode) Pill color: #2a243d */
-  /* background-color: #ffffff; */
-  background-color: #55AAE3;
+  /* OFF (Light Mode) Pill color: see-through white, so it suits any page colour */
+  background-color: rgba(255, 255, 255, 0.25);
 }
 
 /* The knob (circle) */
@@ -324,8 +323,8 @@ body {
   bottom: 4px;
   transition: 0.4s;
   border-radius: 50%;
-  /* OFF (Light Mode) Knob color: #d59b7b */
-  background-color: rgba(0, 0, 0, 0.15);
+  /* OFF (Light Mode) Knob color */
+  background-color: rgba(255, 255, 255, 0.5);
 }
 
 /* ON (Dark Mode) Pill color: #55AAE3 */
