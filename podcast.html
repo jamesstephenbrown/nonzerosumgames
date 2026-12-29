@@ -229,7 +229,7 @@
             clip-path: inset(0 round calc(var(--tile) * 0.15));
         }
         @media (min-width: 768px) and (min-height: 501px) {     /* a computer */
-            .episodes { --tile: 160px; }
+            .episodes { --tile: clamp(96px, 15vh, 240px); }     /* a share of the window's height, so it suits any screen */
         }
         @media (max-height: 500px) {     /* a phone on its side */
             .player {
@@ -578,11 +578,15 @@
             list.scrollTo({ left: t.offsetLeft - list.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior });
         }
         addEventListener('resize', () => centre('instant'));     // turning a phone, say
-        /* Opening the page at an episode makes the browser select its tile and ring it, as if by keyboard. */
-        const unring = () => setTimeout(() => {
-            if (document.activeElement === current.tile) current.tile.blur();
-        });
-        addEventListener('load', unring);
+        /* Opening the page at an episode makes the browser select its tile and ring it, as if by keyboard.
+           So a tile only stays selected if you are using the keyboard. */
+        let keys = false;
+        addEventListener('keydown', () => keys = true, true);
+        addEventListener('pointerdown', () => keys = false, true);
+        const unring = () => { if (!keys && list.contains(document.activeElement)) document.activeElement.blur(); };
+        list.addEventListener('focusin', unring);
+        addEventListener('load', unring);     // a background tab doesn't say when it selects one
+        unring();
         function open(ep) {
             show(ep);
             post.classList.remove('ready');
@@ -601,7 +605,6 @@
             const ep = named(location.hash);
             if (!audio.paused || wanted) play(ep);        // the audio follows if something is playing
             open(ep);
-            unring();
         });
 
         /* An ordinary mouse wheel runs the episodes sideways. */
