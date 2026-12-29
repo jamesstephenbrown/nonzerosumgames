@@ -37,6 +37,7 @@
            Everything sits on --page, which follows the colour of the open post. */
         body {
             --page: var(--body-bg-color);
+            --fade: 0.3s;
             display: flex;
             flex-direction: column;
             box-sizing: border-box;
@@ -47,7 +48,7 @@
             padding: 0;
             overflow: hidden;
             background-color: var(--page);
-            transition: background-color 0.3s ease;
+            transition: background-color var(--fade) ease;
         }
         h1 {     /* for screen readers and search engines */
             position: absolute;
@@ -60,15 +61,15 @@
         /* The player is the top of the post's own menu bar: same colour, same width, no gap.
            --menu is how much of that menu bar is showing below it (see joinMenu). The colour is
            drawn that much too tall and cut off at the join, so the two share one set of rounded
-           corners, and the player keeps them once the menu has scrolled away. */
+           corners, and the player keeps them once the menu has scrolled away.
+           The post runs up behind it to the top of the window, so it shows around the corners. */
         .player {
             --menu: 0px;
             position: relative;
-            isolation: isolate;
+            z-index: 1;
             flex: 0 0 auto;
-            display: grid;
-            grid-template: "cover title options" auto "cover controls controls" auto / auto minmax(0, 1fr) auto;
-            gap: 4px 14px;
+            display: flex;
+            gap: 10px;
             align-items: center;
             box-sizing: border-box;
             width: calc(100% - 40px);
@@ -87,7 +88,8 @@
             z-index: -1;
             inset: 0 0 calc(var(--menu) * -1);
             border-radius: 0 0 50px 50px;
-            background-color: rgba(0, 0, 0, 0.15);     /* as .menuColumn in style.css */
+            background: linear-gradient(rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.15)) var(--page);     /* as .menuColumn in style.css, but solid */
+            transition: background-color var(--fade) ease;
         }
         .player button {
             flex: none;
@@ -99,26 +101,15 @@
         }
         .player :is(button, select, input, a):focus-visible { outline: 3px solid white; outline-offset: 3px; }
         .cover {
-            grid-area: cover;
             display: block;
-            width: 76px;
-            height: 76px;
-            border-radius: 11px;
-        }
-        .title {
-            grid-area: title;
-            overflow: hidden;
-            font-weight: bold;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .options {
-            grid-area: options;
-            display: flex;
-            gap: 12px;
-            align-items: center;
+            flex: none;
+            width: 60px;
+            height: 60px;
+            margin-right: 4px;
+            border-radius: 9px;
         }
         .speed {
+            flex: none;
             box-sizing: border-box;
             width: 64px;
             height: 30px;
@@ -137,14 +128,8 @@
         }
         .speed:hover { border-color: white; }
         .speed option { background-color: white; color: black; }
-        .spotify { display: block; width: 26px; height: 26px; }
+        .spotify { display: block; flex: none; width: 26px; height: 26px; }
         .spotify svg { display: block; width: 100%; height: 100%; fill: white; }
-        .controls {
-            grid-area: controls;
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
         .player .play {
             width: 46px;
             height: 46px;
@@ -193,13 +178,24 @@
             background-color: white;
         }
         .seek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background-color: white; }
-        @media (max-width: 600px) {     /* a phone */
-            .player { padding: 10px 16px 12px; column-gap: 10px; }
+        .message { display: none; flex: 1; font-size: 16px; line-height: 20px; }     /* in place of the slider, if the audio won't load */
+        .failed .message { display: block; }
+        .failed .seek, .failed .time { display: none; }
+        @media (max-width: 700px) {     /* a phone: buttons on top, the slider below */
+            .player {
+                display: grid;
+                grid-template-columns: auto auto auto 1fr auto auto;
+                gap: 4px;
+                padding: 10px 16px 12px;
+            }
             .cover { display: none; }
-            .title { grid-column: 1 / 3; }
-            .controls { grid-column: 1 / 4; gap: 4px; }
-            .player .skip { width: 34px; }
-            .time { min-width: 34px; font-size: 14px; }
+            .time { min-width: 36px; font-size: 14px; }
+            .speed { grid-area: 1 / 5; }
+            .spotify { grid-area: 1 / 6; justify-self: center; }
+            .now { grid-area: 2 / 1; }
+            .seek { grid-area: 2 / 2 / auto / 6; }
+            .length { grid-area: 2 / 6; }
+            .message { grid-area: 2 / 1 / auto / 7; }
         }
 
         .post {
@@ -207,6 +203,7 @@
             display: block;
             width: 100%;
             min-height: 0;
+            margin-top: calc(var(--player, 0px) * -1);     /* how far it goes behind the player, from joinMenu */
             border: 0;
             opacity: 0;
             transition: opacity 0.3s ease;
@@ -249,12 +246,8 @@
             .episodes { --tile: clamp(96px, 15vh, 240px); }     /* a share of the window's height, so it suits any screen */
         }
         @media (max-height: 500px) {     /* a phone on its side */
-            .player {
-                grid-template: "title controls options" auto / minmax(0, 1fr) minmax(0, 2fr) auto;
-                padding: 4px 24px;
-            }
+            .player { display: flex; padding: 4px 24px; }
             .cover { display: none; }
-            .player .title, .player .controls { grid-column: auto; }
             .episodes { --tile: 50px; padding-top: 6px; padding-bottom: 6px; }
         }
         .episode:hover { --line: 3px; }
@@ -308,26 +301,22 @@
 
     <section class="player" aria-label="Player">
         <img class="cover" alt="">
-        <div class="title"></div>
-        <div class="options">
-            <select class="speed" aria-label="Playback speed" title="Playback speed">
-                <option value="0.75">0.75x</option>
-                <option value="1" selected>1x</option>
-                <option value="1.25">1.25x</option>
-                <option value="1.5">1.5x</option>
-                <option value="1.75">1.75x</option>
-                <option value="2">2x</option>
-            </select>
-            <a class="spotify no-outlink" target="_blank" rel="noopener" aria-label="Open in Spotify" title="Open in Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
-        </div>
-        <div class="controls">
-            <button class="skip" type="button" data-by="-15" data-arrow="=" aria-label="Back 15 seconds">15</button>
-            <button class="play" type="button" aria-label="Play"><svg class="start" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5z"/></svg><svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h3v14H6zM15 5h3v14h-3z"/></svg></button>
-            <button class="skip" type="button" data-by="15" data-arrow="&laquo;" aria-label="Forward 15 seconds">15</button>
-            <span class="time now">0:00</span>
-            <input class="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Position">
-            <span class="time length"></span>
-        </div>
+        <button class="skip" type="button" data-by="-15" data-arrow="=" aria-label="Back 15 seconds">15</button>
+        <button class="play" type="button" aria-label="Play"><svg class="start" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 20 12 7 19.5z"/></svg><svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h3v14H6zM15 5h3v14h-3z"/></svg></button>
+        <button class="skip" type="button" data-by="15" data-arrow="&laquo;" aria-label="Forward 15 seconds">15</button>
+        <span class="time now">0:00</span>
+        <input class="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Position">
+        <span class="time length"></span>
+        <div class="message" role="status"></div>
+        <select class="speed" aria-label="Playback speed" title="Playback speed">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="1.75">1.75x</option>
+            <option value="2">2x</option>
+        </select>
+        <a class="spotify no-outlink" target="_blank" rel="noopener" aria-label="Open in Spotify" title="Open in Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
     </section>
     <iframe class="post" title="The post"></iframe>
 
@@ -539,7 +528,9 @@
             player.classList.toggle('playing', on);
             player.classList.toggle('waiting', wanted === ep || (on && stuck));
             part('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
-            part('title').textContent = ep.failed ? "The audio isn't loading. Try again, or open it in Spotify." : ep.tile.title;
+            player.classList.toggle('failed', !!ep.failed);
+            part('message').textContent = ep.failed ? "The audio isn't loading. Try again, or open it in Spotify." : '';
+            player.setAttribute('aria-label', 'Player: ' + ep.tile.title);     // for screen readers
             seek.max = Math.floor(ep.length) || 1;
             seek.value = ep.at;
             seek.style.setProperty('--done', ep.length ? ep.at / ep.length : 0);
@@ -643,15 +634,22 @@
         const wearPost = doc => wear(doc.defaultView.getComputedStyle(doc.body).backgroundColor);
         if (localStorage.getItem('darkMode') === 'enabled') wear('#2a243d');
 
-        /* The player lines up with the post's menu bar, which scrolls away with the post. */
+        /* The player lines up with the post's menu bar, which scrolls away with the post. Once it
+           has loaded, the post goes up behind the player, and its page is pushed down to match.
+           A post without a menu bar (graviton) stays below the player. */
+        const hasMenu = doc => !!doc.getElementById('menu');
         function joinMenu() {
-            const menu = post.classList.contains('ready') && post.contentDocument.querySelector('.menuColumn');
+            const doc = post.classList.contains('ready') && post.contentDocument;
+            const height = player.offsetHeight;
+            if (doc) for (const page of [document.body, doc.documentElement])
+                page.style.setProperty('--player', hasMenu(doc) ? height + 'px' : '0px');
+            const menu = doc && doc.querySelector('.menuColumn');
             const box = menu && menu.getBoundingClientRect();
             if (box && box.width) {
                 player.style.width = box.width + 'px';
                 player.style.marginLeft = box.left + 'px';
             }
-            player.style.setProperty('--menu', (box ? Math.max(0, box.bottom) : 0) + 'px');
+            player.style.setProperty('--menu', (box ? Math.max(0, box.bottom - height) : 0) + 'px');
         }
         addEventListener('resize', joinMenu);
 
@@ -660,11 +658,13 @@
         let waits = 0;
         setInterval(() => {
             const doc = post.contentDocument;
-            if (!doc || !doc.head || !doc.body || doc === leaving || doc.URL === 'about:blank') return;
+            if (!doc) return post.classList.add('ready');     // something that isn't one of the pages
+            if (!doc.head || !doc.body || doc === leaving || doc.URL === 'about:blank') return;
             wearPost(doc);
             if (!doc.getElementById('in-podcast')) fit(doc);
             /* It fades in along with its menu, or without it after a second. */
-            if (doc.querySelector('.menuColumn') || ++waits > 10) post.classList.add('ready');
+            const here = doc.querySelector('.menuColumn') || (doc.readyState !== 'loading' && !hasMenu(doc));
+            if (here || ++waits > 10) post.classList.add('ready');
             joinMenu();
         }, 100);
         function fit(doc) {
@@ -675,7 +675,7 @@
             const style = doc.createElement('style');
             style.id = 'in-podcast';
             style.textContent = (ep ? 'iframe[src*="' + ep.id + '"] { display: none !important; } ' : '') +
-                'html { overscroll-behavior: contain; } ' +
+                'html { overscroll-behavior: contain; padding-top: var(--player); scroll-padding-top: var(--player); } ' +
                 '#menu .menuColumn { margin-top: -95px; }';     // closer to the player above it
             doc.head.append(style);
             doc.addEventListener('click', e => {
@@ -688,10 +688,14 @@
             doc.addEventListener('scroll', joinMenu, { passive: true });
             doc.addEventListener('change', e => {     // the dark mode switch: both halves change at once
                 if (e.target.id !== 'darkModeToggle') return;
-                document.body.style.transition = 'none';
+                document.body.style.setProperty('--fade', '0s');
                 wearPost(doc);
                 document.body.offsetWidth;
-                document.body.style.transition = '';
+                document.body.style.removeProperty('--fade');
+            });
+            doc.defaultView.addEventListener('pagehide', () => {     // the next post is about to load
+                post.classList.remove('ready');
+                document.body.style.setProperty('--player', '0px');
             });
         }
 
