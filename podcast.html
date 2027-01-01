@@ -131,6 +131,7 @@
         }
         .speed:hover { border-color: white; }
         .speed option { background-color: white; color: black; }
+        .find svg { display: block; width: 26px; height: 26px; fill: white; }     /* a drop: brings you to your place in the post */
         .spotify { display: block; flex: none; width: 26px; height: 26px; }
         .spotify svg { display: block; width: 100%; height: 100%; fill: white; }
         .player .play {
@@ -193,12 +194,18 @@
             }
             .cover { display: none; }
             .time { min-width: 36px; font-size: 14px; }
+            .find { grid-area: 1 / 4; justify-self: end; margin-right: 6px; }
             .speed { grid-area: 1 / 5; }
             .spotify { grid-area: 1 / 6; justify-self: center; }
             .now { grid-area: 2 / 1; }
             .seek { grid-area: 2 / 2 / auto / 6; }
             .length { grid-area: 2 / 6; }
             .message { grid-area: 2 / 1 / auto / 7; }
+        }
+        @media (max-width: 350px) {     /* the smallest phones */
+            .player .skip { width: 36px; }
+            .find { margin-right: 0; }
+            .speed { width: 46px; }
         }
 
         .post {
@@ -311,6 +318,7 @@
         <input class="seek" type="range" min="0" max="1" step="1" value="0" aria-label="Position">
         <span class="time length"></span>
         <div class="message" role="status"></div>
+        <button class="find" type="button" hidden aria-label="Find my place" title="Find my place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C12 1 4 10.5 4 15.2a8 8 0 0 0 16 0C20 10.5 12 1 12 1z"/></svg></button>
         <select class="speed" aria-label="Playback speed" title="Playback speed">
             <option value="0.75">0.75x</option>
             <option value="1" selected>1x</option>
@@ -540,6 +548,7 @@
             seek.setAttribute('aria-valuetext', clock(ep.at) + ' of ' + clock(ep.length));
             part('now').textContent = clock(ep.at);
             part('length').textContent = ep.length ? clock(ep.length) : '';
+            part('find').hidden = !timed(ep);
         }
         part('play').addEventListener('click', () => {
             if (going(current)) audio.pause();
@@ -572,6 +581,187 @@
             navigator.mediaSession.setActionHandler('seekforward', () => skip(15)(loaded));
         }
 
+        /* ---------- the drop ---------- */
+        /* Now and then a drop bounces along a few words as they are read, to show where you are up to.
+           The drop button brings you to your place in the post, and it bounces there.
+           tools/drops.py makes the timings, one file per episode: drops/<post>.json has the audio file it was made
+           from, and phrases that follow a pause: [seconds, roughly which word of the post it is, the words, when
+           each one starts]. A phrase that isn't in the post, or isn't on screen, is skipped. */
+        const REST = 10, FALL = 0.35, SIT = 0.07;      // seconds between drops, for one to fall in or hop away, and sat on each word
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        const posts = new WeakMap();
+        let drop = null, rest = 0, bouncing = false;
+        function getTimings(ep) {
+            if (ep.phrases) return;
+            fetch('drops/' + ep.page.replace('.html', '.json')).then(r => r.ok ? r.json() : Promise.reject())
+                .catch(() => ({ phrases: [] })).then(made => { Object.assign(ep, made); draw(); });
+        }
+        /* Timings made from other audio than what is playing now would be wrong, so they aren't used. */
+        const timed = ep => !!ep.phrases && ep.phrases.length > 0 && (!ep.src || ep.src.includes(ep.audio));
+        function wordsOf(doc) {            // every word in the post, and where it is
+            if (posts.has(doc)) return posts.get(doc);
+            const all = [], walk = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode()) {
+                const node = walk.currentNode;
+                if (node.parentElement.closest('script, style, noscript, #menu')) continue;
+                for (const m of node.data.matchAll(/[^\s\u2014\u2013\/-]+/g)) {
+                    const word = m[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const pause = /[.?!:]['"”’)]*$/.test(m[0]) ? 16 : /[,;]['"”’)]*$/.test(m[0]) ? 8 : 0;
+                    if (word) all.push({ word, node, from: m.index, to: m.index + m[0].length, takes: word.length + 2 + pause });
+                }
+            }
+            posts.set(doc, all);
+            return all;
+        }
+        function wordOf(all, [, near, text]) {      // which word a phrase starts at, or -1
+            const say = text.split(' ');
+            let best = -1;
+            for (let i = 0; i <= all.length - say.length; i++)
+                if (say.every((w, k) => all[i + k].word === w) && (best < 0 || Math.abs(i - near) < Math.abs(best - near))) best = i;
+            return best;
+        }
+        function boxOf(doc, { node, from, to }) {
+            const range = doc.createRange();
+            range.setStart(node, from);
+            range.setEnd(node, to);
+            return range.getBoundingClientRect();
+        }
+        const sameLine = (a, b) => b.width && Math.abs(a.top - b.top) < 5;
+        const cover = doc => hasMenu(doc) ? player.offsetHeight : 0;      // how much of the post the player hides
+
+        /* A drop for these words, up to the end of their line, on a small canvas over them. */
+        function make(doc, first, starts, least) {
+            const view = doc.defaultView, all = wordsOf(doc), boxes = starts.map((t, k) => boxOf(doc, all[first + k]));
+            const line = boxes.filter(b => sameLine(boxes[0], b));
+            if (line.length < least) return null;
+            const pen = doc.createElement('canvas').getContext('2d'), el = pen.canvas;
+            /* The font has a lot of room above its letters, so bounce just above the letters themselves. */
+            const css = view.getComputedStyle(all[first].node.parentElement);
+            pen.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily;
+            const size = pen.measureText('x'), top = size.fontBoundingBoxAscent - size.actualBoundingBoxAscent;
+            const lands = line.map((b, k) => ({ t: starts[k], x: b.left + b.width / 2, y: b.top + top - 3 }));
+            const left = Math.max(0, lands[0].x - 30), width = Math.min(doc.documentElement.clientWidth, lands[lands.length - 1].x + 40) - left;
+            const height = 44, sharp = view.devicePixelRatio || 1, above = lands[0].y - height + 6;
+            el.width = width * sharp;
+            el.height = height * sharp;
+            el.setAttribute('aria-hidden', 'true');
+            el.style.cssText = `position: absolute; left: ${left + view.scrollX}px; top: ${above + view.scrollY}px; width: ${width}px; height: ${height}px; max-width: none; margin: 0; z-index: 5; pointer-events: none;`;
+            pen.setTransform(sharp, 0, 0, sharp, -left * sharp, -above * sharp);
+            pen.fillStyle = pen.strokeStyle = 'white';
+            pen.lineCap = 'round';
+            doc.documentElement.append(el);
+            return { el, doc, pen, lands };
+        }
+        /* Where the drop is at any moment, and how big. It sits on each word for a moment before the next hop. */
+        const sits = (a, b) => b ? Math.min(SIT, (b.t - a.t) / 3) : SIT;
+        function spot(t) {
+            const { lands } = drop, first = lands[0], last = lands[lands.length - 1], i = lands.findIndex(l => t < l.t);
+            if (i === 0) {
+                const p = Math.max(0, 1 - (first.t - t) / FALL);
+                return { x: first.x, y: first.y - 26 * (1 - p * p), size: Math.min(1, p * 2.5) };
+            }
+            if (i > 0) {
+                const a = lands[i - 1], b = lands[i], sit = sits(a, b), p = Math.max(0, (t - a.t - sit) / (b.t - a.t - sit));
+                return { x: a.x + (b.x - a.x) * p, y: first.y - Math.min(15, 7 + 20 * (b.t - a.t)) * 4 * p * (1 - p), size: 1 };
+            }
+            const p = Math.min(1, Math.max(0, t - last.t - SIT) / FALL);
+            return { x: last.x + 16 * p, y: first.y - 24 * p * (2 - p), size: 1 - p * p };
+        }
+        function move(t) {                 // false once it has gone
+            const { el, pen, lands } = drop, first = lands[0], last = lands[lands.length - 1];
+            if (t < first.t - FALL - 1 || t > last.t + SIT + FALL) return false;
+            pen.save();
+            pen.setTransform(1, 0, 0, 1, 0, 0);
+            pen.clearRect(0, 0, el.width, el.height);
+            pen.restore();
+            const now = spot(t), r = 3.6 * now.size;
+            const circle = (x, y, wide, tall, turn) => { pen.beginPath(); pen.ellipse(x, y, wide, tall, turn, 0, 2 * Math.PI); pen.fill(); };
+            if (still.matches) { circle(first.x, first.y - r, r, r, 0); return true; }
+            const i = lands.filter(l => l.t <= t).length - 1, land = lands[i], since = land ? t - land.t : 0, sit = land ? sits(land, lands[i + 1]) : 0;
+            const sitting = land && since < sit, squash = sitting ? 0.45 * Math.sin(Math.PI * since / sit) : 0, tall = r * (1 - squash);
+            /* The tail is where the drop has just been, narrowing to a point. As it lands, the tail sinks into it. */
+            const begin = sitting ? land.t : t, room = sitting ? 15 * (1 - since / sit) : 15, earliest = Math.max(begin - 0.15, land && !sitting ? land.t + sit : -1);
+            const trail = [spot(begin)];
+            for (let back = begin - 0.002, long = 0; back > earliest && long < room; back -= 0.002) {
+                const p = spot(back), q = trail[trail.length - 1];
+                long += Math.hypot(p.x - q.x, p.y - q.y);
+                trail.push(p);
+            }
+            for (let k = trail.length - 1; k > 0; k--) {
+                pen.lineWidth = Math.max(0.3, 1.9 * tall * (1 - (k - 1) / (trail.length - 1)) ** 1.2);
+                pen.beginPath();
+                pen.moveTo(trail[k].x, trail[k].y - tall);
+                pen.lineTo(trail[k - 1].x, trail[k - 1].y - tall);
+                pen.stroke();
+            }
+            /* It wobbles as it flies off. */
+            const wobble = land && !sitting ? 0.22 * Math.exp((sit - since) / 0.1) * Math.cos(2 * Math.PI * (since - sit) / 0.13) : 0;
+            const from = trail[1] || now, turn = wobble ? Math.atan2(now.y - from.y, now.x - from.x) : 0;
+            circle(now.x, now.y - tall, r * (1 + squash + wobble), tall * (1 - wobble), turn);
+            return true;
+        }
+        /* The audio's time, kept smooth: some browsers only move it along in steps. */
+        let heard = { t: 0, at: 0 };
+        function heardTo() {
+            const now = performance.now(), t = heard.t + (now - heard.at) / 1000 * audio.playbackRate;
+            if (Math.abs(t - audio.currentTime) < 0.08) return t;
+            heard = { t: audio.currentTime, at: now };
+            return heard.t;
+        }
+        function dry() { if (drop) drop.el.remove(); drop = null; }
+        function bounce() {
+            const asked = drop && drop.clock;                 // from the button, so it bounces even when paused
+            bouncing = !!asked || (going(current) && !still.matches);
+            if (!bouncing) return;                            // paused: a drop stays where it is
+            requestAnimationFrame(bounce);
+            const t = heardTo();
+            if (drop && (drop.doc !== post.contentDocument || !move(asked ? drop.clock() : t))) dry();
+            if (drop || t < rest || !going(current) || !timed(current) || still.matches || !post.classList.contains('ready')) return;
+            const next = current.phrases.find(p => p[0] - FALL <= t && p[0] - FALL > t - 0.1);
+            if (!next) return;
+            const doc = post.contentDocument, first = wordOf(wordsOf(doc), next);
+            if (first < 0) return;
+            const { top, bottom } = boxOf(doc, wordsOf(doc)[first]);
+            if (top < cover(doc) + 20 || bottom > doc.defaultView.innerHeight) return;
+            drop = make(doc, first, next[3].map(s => next[0] + s), 3);
+            if (!drop) return;
+            rest = drop.lands[drop.lands.length - 1].t + REST;
+            move(t);
+        }
+        audio.addEventListener('playing', () => { if (!bouncing) bounce(); });
+        ['seeking', 'emptied'].forEach(type => audio.addEventListener(type, () => { dry(); rest = 0; }));     // shows you the new place soon
+
+        /* Your place: between the phrases either side of it, by how long the words between them take to say. */
+        part('find').addEventListener('click', () => {
+            const doc = post.contentDocument, view = doc.defaultView, all = wordsOf(doc);
+            const known = current.phrases.map(p => ({ t: p[0], w: wordOf(all, p) })).filter(k => k.w >= 0 && boxOf(doc, all[k.w]).width);
+            if (!known.length) return;
+            const said = [0];                                 // how long it takes to get to each word, more or less
+            all.forEach((w, i) => said.push(said[i] + w.takes));
+            const lead = 1, t = current.at + lead;            // where you will be once the page has scrolled there
+            let i = known.findIndex(k => k.t > t);
+            if (i < 0) i = known.length;
+            const a = known[Math.max(0, i - 1)], b = known[i] || a;
+            const along = b.t > a.t ? Math.max(0, (t - a.t) / (b.t - a.t)) : 0, here = said[a.w] + along * (said[b.w] - said[a.w]);
+            let w = Math.max(0, said.findIndex(s => s > here) - 1);
+            if (!boxOf(doc, all[w]).width) w = a.w;           // words that aren't showing
+            const row = boxOf(doc, all[w]);                   // near the end of a line, start a little earlier
+            while (w > 0 && !(all[w + 3] && sameLine(row, boxOf(doc, all[w + 3]))) && sameLine(row, boxOf(doc, all[w - 1]))) w--;
+            const pace = b.w > a.w ? (b.t - a.t) / (said[b.w] - said[a.w]) : 0.06, starts = [t];
+            for (let k = 1; k < 4 && all[w + k]; k++) starts.push(starts[k - 1] + Math.min(0.6, Math.max(0.18, pace * (said[w + k] - said[w + k - 1]))));
+            dry();
+            const top = view.scrollY + row.top - cover(doc) - (view.innerHeight - cover(doc)) * 0.4;
+            const far = top - view.scrollY, most = view.innerHeight * 0.7;
+            if (Math.abs(far) > most) view.scrollTo({ top: top - Math.sign(far) * most, behavior: 'instant' });
+            view.scrollTo({ top, behavior: still.matches ? 'instant' : 'smooth' });
+            drop = make(doc, w, starts, 1);
+            if (!drop) return;
+            const from = performance.now(), at = current.at;
+            drop.clock = () => at + (performance.now() - from) / 1000 * audio.playbackRate;
+            rest = starts[starts.length - 1] + REST;
+            if (!bouncing) bounce();
+        });
+
         /* ---------- choosing an episode ---------- */
         function show(ep) {
             const first = !current;
@@ -581,6 +771,8 @@
             part('cover').src = ep.tile.querySelector('img').src;
             part('spotify').href = 'https://open.spotify.com/episode/' + ep.id;
             draw();
+            getTimings(ep);
+            if (!bouncing) bounce();
             centre(first ? 'instant' : 'smooth');
         }
         function centre(behavior) {
